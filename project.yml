@@ -6,7 +6,7 @@ name: iMailSecure
 options:
   bundleIdPrefix: io.imailsecure
   deploymentTarget:
-    iOS: "18.0"
+    iOS: "26.0"
     macOS: "15.0"
   defaultConfig: Debug
   xcodeVersion: "16.0"
