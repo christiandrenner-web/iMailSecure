@@ -35,7 +35,7 @@ beschnittene Schutzfunktionen. Keine offenen Code-Fehler bekannt.
 
 ## Zuletzt erledigt
 - 2026-12-15 **iOS Deployment Target → 26.0** (Commit `17c05cc`); `xcodegen generate`, Build & Tests grün auf iOS 26.4 Simulator
-- 2026-12-15 **Dead-Code-Analyse** (graphify + Build + grep): 3 Fundstellen dokumentiert in `DEAD_CODE_REVIEW.md` — Review durch Kollegen ausstehend, **kein Löschen**
+- 2026-12-15 **Dead-Code-Analyse** (graphify + **Periphery 3.8.0**): **38 Findings in 19 Dateien** dokumentiert in `DEAD_CODE_REVIEW.md` — Review durch Kollegen ausstehend, **kein Löschen**
 - 2026-11-18 Interoperabilitäts-Gegenproben gegen echte Implementierungen:
   Eine vollständig mit GnuPG 2.5 erzeugte signiert-verschlüsselte Mail
   (zwei Wegwerfschlüssel, `extern@gnupg.invalid` / `empfaenger@gnupg.invalid`)
