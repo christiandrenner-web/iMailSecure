@@ -1,5 +1,5 @@
 # STATE — iMail Secure
-Stand: 2026-11-18 · Branch: `main` · Letzter Code-Commit: `602d8bf` · Build: **SUCCEEDED** (iOS + macOS) · Tests: **194 Unit-Tests (6 übersprungen) + 3 UI-Tests grün** · PGP: FFI, Schlüsselbund, Signaturprüfung, Ver-/Entschlüsselung, WKD/Autocrypt, 13 Rust-Tests grün; Gegenproben gegen GnuPG, Gmail und echte WKD-Server bestanden
+Stand: 2026-12-15 · Branch: `main` · Letzter Code-Commit: `17c05cc` (iOS 26.0) · Build: **SUCCEEDED** (iOS 26.4) · Tests: **194 Unit-Tests (6 übersprungen) + 3 UI-Tests grün** · PGP: FFI, Schlüsselbund, Signaturprüfung, Ver-/Entschlüsselung, WKD/Autocrypt, 13 Rust-Tests grün; Gegenproben gegen GnuPG, Gmail und echte WKD-Server bestanden
 
 ## Ziel
 App-Store-fähige Version: echte IMAP-Ordner, Datenschutz nach D2, Free/Pro ohne
@@ -34,6 +34,8 @@ beschnittene Schutzfunktionen. Keine offenen Code-Fehler bekannt.
 - L1 Lizenz: entschieden (PolyForm Noncommercial 1.0.0), juristische Prüfung steht aus
 
 ## Zuletzt erledigt
+- 2026-12-15 **iOS Deployment Target → 26.0** (Commit `17c05cc`); `xcodegen generate`, Build & Tests grün auf iOS 26.4 Simulator
+- 2026-12-15 **Dead-Code-Analyse** (graphify + Build + grep): 3 Fundstellen dokumentiert in `DEAD_CODE_REVIEW.md` — Review durch Kollegen ausstehend, **kein Löschen**
 - 2026-11-18 Interoperabilitäts-Gegenproben gegen echte Implementierungen:
   Eine vollständig mit GnuPG 2.5 erzeugte signiert-verschlüsselte Mail
   (zwei Wegwerfschlüssel, `extern@gnupg.invalid` / `empfaenger@gnupg.invalid`)
