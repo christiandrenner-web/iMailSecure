@@ -179,6 +179,7 @@ final class SMTPManager {
         )
         try await server.connect()
         do {
+            try await server.login(username: account.username, password: password)
             let result = try await body(server)
             try await server.disconnect()
             return result
