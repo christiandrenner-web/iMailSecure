@@ -24,6 +24,19 @@ final class MailStore: ObservableObject {
     /// ausblenden, wenn z. B. ein Kontowechsel und ein Refresh parallel laufen.
     private var activeSyncs = 0
 
+    /// Lokaler Offline-Cache (Core Data). Optional, damit Unit-Tests isoliert bleiben.
+    private let cache: CoreDataService?
+
+    init(cache: CoreDataService? = nil) {
+        self.cache = cache
+        if let cache {
+            let cached = cache.loadCachedMessages()
+            if !cached.isEmpty {
+                messages = cached
+            }
+        }
+    }
+
     /// Gleicht die Sync-Engines mit den gespeicherten Konten ab.
     /// Idempotent: kann nach jedem Hinzufügen/Löschen/Deaktivieren erneut
     /// aufgerufen werden, ohne bestehende Engines zu verlieren.
@@ -34,9 +47,12 @@ final class MailStore: ObservableObject {
         // Engines und Ordner für gelöschte oder deaktivierte Konten entfernen.
         syncEngines = syncEngines.filter { activeIDs.contains($0.key) }
         engineAccounts = engineAccounts.filter { activeIDs.contains($0.key) }
-        for id in Set(foldersByAccount.keys).subtracting(activeIDs) {
+        let removedIDs = Set(foldersByAccount.keys).subtracting(activeIDs)
+        for id in removedIDs {
             foldersByAccount[id] = nil
         }
+        // Offline-Cache für entfernte Konten bereinigen.
+        for id in removedIDs { cache?.removeMessages(for: id) }
         if case .folder(let id, _) = selection, !activeIDs.contains(id) {
             selection = nil
         }
@@ -224,6 +240,7 @@ final class MailStore: ObservableObject {
         where messages[idx].accountID == accountID && messages[idx].folder == name {
             messages[idx].folder = renamed.name
         }
+        cache?.renameFolder(accountID: accountID, from: name, to: renamed.name)
         if wasSelected {
             selection = .folder(accountID: accountID, folder: renamed)
         }
@@ -248,6 +265,7 @@ final class MailStore: ObservableObject {
         messages.removeAll {
             $0.accountID == accountID && $0.folder == name
         }
+        cache?.deleteFolder(accountID: accountID, folder: name)
     }
 
     // MARK: – Nachrichten
@@ -337,13 +355,24 @@ final class MailStore: ObservableObject {
                 applyMDN(mdn)
             }
         }
+        // Offline-Cache aktualisieren (pro Ordner-Snapshot).
+        let grouped = Dictionary(grouping: incoming, by: { "\($0.accountID.uuidString)|\($0.folder)" })
+        for (_, group) in grouped {
+            guard let first = group.first else { continue }
+            cache?.upsert(messages: group, for: first.accountID, folder: first.folder)
+        }
     }
 
     private func applyMDN(_ mdn: MDNNotification) {
         // Eine MDN gilt für die Message-ID, also für alle Ordner-Kopien.
+        var changed: [EmailMessage] = []
         for idx in messages.indices where messages[idx].id == mdn.originalMessageID {
             messages[idx].receiptReceived = true
             messages[idx].receiptDate = mdn.receivedAt
+            changed.append(messages[idx])
+        }
+        for msg in changed {
+            cache?.upsert(messages: [msg], for: msg.accountID, folder: msg.folder)
         }
     }
 }

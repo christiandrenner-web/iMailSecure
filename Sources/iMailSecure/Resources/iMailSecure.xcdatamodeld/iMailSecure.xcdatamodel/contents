@@ -28,11 +28,13 @@
     <attribute name="folder"          optional="NO"  attributeType="String"  defaultValueString="INBOX"/>
     <attribute name="subject"         optional="YES" attributeType="String"/>
     <attribute name="body"            optional="YES" attributeType="String"/>
+    <attribute name="htmlBody"        optional="YES" attributeType="String"/>
     <attribute name="isHTML"          optional="NO"  attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
     <attribute name="fromAddress"     optional="YES" attributeType="String"/>
     <attribute name="fromName"        optional="YES" attributeType="String"/>
-    <attribute name="toAddresses"     optional="YES" attributeType="Transformable" valueTransformerName="NSSecureUnarchiveFromData"/>
-    <attribute name="ccAddresses"     optional="YES" attributeType="Transformable" valueTransformerName="NSSecureUnarchiveFromData"/>
+    <attribute name="toAddresses"     optional="YES" attributeType="String"/>
+    <attribute name="ccAddresses"     optional="YES" attributeType="String"/>
+    <attribute name="bccAddresses"    optional="YES" attributeType="String"/>
     <attribute name="date"            optional="YES" attributeType="Date"    usesScalarValueType="NO"/>
     <attribute name="isRead"          optional="NO"  attributeType="Boolean" defaultValueString="NO"  usesScalarValueType="YES"/>
     <attribute name="isFlagged"       optional="NO"  attributeType="Boolean" defaultValueString="NO"  usesScalarValueType="YES"/>
@@ -41,6 +43,9 @@
     <attribute name="mdnSent"         optional="NO"  attributeType="Boolean" defaultValueString="NO"  usesScalarValueType="YES"/>
     <attribute name="receiptReceived" optional="NO"  attributeType="Boolean" defaultValueString="NO"  usesScalarValueType="YES"/>
     <attribute name="receiptDate"     optional="YES" attributeType="Date"    usesScalarValueType="NO"/>
+
+    <attribute name="pgpState"        optional="NO"  attributeType="String"  defaultValueString="none"/>
+    <attribute name="autocryptHeader" optional="YES" attributeType="String"/>
 
     <relationship name="attachments"  optional="YES" toMany="YES"
                   deletionRule="Cascade"

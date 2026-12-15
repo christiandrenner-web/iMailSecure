@@ -7,7 +7,7 @@ import SwiftUI
 @main
 struct iMailSecureApp: App {
     @StateObject private var accountStore = AccountStore()
-    @StateObject private var mailStore   = MailStore()
+    @StateObject private var mailStore   = MailStore(cache: .shared)
     @StateObject private var subscription = SubscriptionManager()
 
     /// Sichtschutz: true wenn App in den Hintergrund wechselt
