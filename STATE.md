@@ -34,6 +34,8 @@ beschnittene Schutzfunktionen. Keine offenen Code-Fehler bekannt.
 - L1 Lizenz: entschieden (PolyForm Noncommercial 1.0.0), juristische Prüfung steht aus
 
 ## Zuletzt erledigt
+- 2026-12-15 **SMTP-Auth repariert** (`Managers/SMTPManager.swift`): `withServer` ruft nach `connect()` jetzt `server.login(username:password:)` auf (Passwort wurde vorher nicht genutzt). Build + Tests grün (iOS-Sim, 2026-12-15).
+- 2026-12-15 **Offline-Cache (geplanter Baustein) angebunden**: `CoreDataService` speichert/lädt Nachrichten (Core-Data, `completeFileProtection`, kein Backup); `MailStore` lädt Cache beim Start und schreibt bei Sync/Löschen/Verschieben/Umbenennen/Gelesen/MDN. CoreData-Modell um `htmlBody/bccAddresses/pgpState/autocryptHeader` ergänzt (leichte Migration). Build + Tests grün (iOS-Sim, 2026-12-15, inkl. `MailStoreTests` 22/22).
 - 2026-12-15 **iOS Deployment Target → 26.0** (Commit `17c05cc`); `xcodegen generate`, Build & Tests grün auf iOS 26.4 Simulator
 - 2026-12-15 **Dead-Code-Analyse** (graphify + **Periphery 3.8.0**): **38 Findings in 19 Dateien** dokumentiert in `DEAD_CODE_REVIEW.md` — Review durch Kollegen ausstehend, **kein Löschen**
 - 2026-11-18 Interoperabilitäts-Gegenproben gegen echte Implementierungen:
