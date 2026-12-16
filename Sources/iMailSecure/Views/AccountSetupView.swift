@@ -162,6 +162,12 @@ struct AccountSetupView: View {
                             .foregroundStyle(.green)
                     }
                 }
+
+                Section {
+                    Text("Hinweis: Gmail funktioniert nicht mit normalem Google-Passwort. Nutze ein App-Passwort (Google-Konto mit 2‑Faktor) und aktiviere IMAP in Gmail. iCloud benötigt ebenfalls ein app-spezifisches Passwort.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
             .navigationTitle("Konto hinzufügen")
             .inlineNavigationTitle()

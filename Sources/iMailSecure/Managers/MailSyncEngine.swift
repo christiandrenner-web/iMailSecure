@@ -388,10 +388,63 @@ final class MailSyncEngine {
     }
 
     private func report(_ error: Error) async {
-        logger.error("Sync-Fehler: \(error.localizedDescription)")
+        let message = Self.userFacingMessage(for: error, account: account)
+        logger.error("Sync-Fehler: \(message)")
         await MainActor.run {
-            mailStore?.lastSyncError = error.localizedDescription
+            mailStore?.lastSyncError = message
         }
+    }
+
+    /// Macht technische/englische Fehler für die UI verständlich.
+    static func userFacingMessage(for error: Error, account: EmailAccount) -> String {
+        if let mailError = error as? MailSyncError {
+            return mailError.errorDescription ?? String(describing: mailError)
+        }
+        if let pinning = error as? PinningError {
+            return pinning.errorDescription ?? String(describing: pinning)
+        }
+
+        let raw = String(describing: error)
+        let lower = raw.lowercased()
+        let host = account.imapHost.lowercased()
+
+        let looksLikeAuth = lower.contains("auth") || lower.contains("login")
+            || lower.contains("credential") || lower.contains("password")
+            || lower.contains("no ") && lower.contains("authenticate")
+            || lower.contains("bad") && (lower.contains("user") || lower.contains("pass"))
+            || lower.contains("not permitted")
+
+        if looksLikeAuth {
+            let isGmail = host.contains("gmail") || host.contains("googlemail")
+            if isGmail {
+                return "Anmeldung bei \(account.email) fehlgeschlagen (\(account.imapHost)). "
+                    + "Gmail benötigt meist ein App-Passwort (Google-Konto → Sicherheit → 2-Faktor → App-Passwörter). "
+                    + "Normales Google-Passwort oder OAuth werden von iMail Secure nicht unterstützt. "
+                    + "Prüfe auch, ob IMAP in Gmail aktiviert ist. (\(error.localizedDescription))"
+            }
+            return "Anmeldung bei \(account.email) fehlgeschlagen (\(account.imapHost)). "
+                + "Bitte Benutzername/Passwort prüfen. Bei Anbietern mit 2-Faktor ist oft ein separates App-Passwort nötig. "
+                + "(\(error.localizedDescription))"
+        }
+
+        let looksLikeTLS = lower.contains("tls") || lower.contains("ssl")
+            || lower.contains("certificate") || lower.contains("handshake")
+            || lower.contains("trust")
+        if looksLikeTLS {
+            return "Sichere Verbindung zu \(account.imapHost):\(account.imapPort) fehlgeschlagen. "
+                + "Bitte Sicherheitsmodus/Port prüfen (IMAP meist 993 SSL/TLS). (\(error.localizedDescription))"
+        }
+
+        let looksLikeNetwork = lower.contains("timed out") || lower.contains("timeout")
+            || lower.contains("unreachable") || lower.contains("connection")
+            || lower.contains("network") || lower.contains("dns")
+            || lower.contains("host")
+        if looksLikeNetwork {
+            return "Verbindung zu \(account.imapHost):\(account.imapPort) fehlgeschlagen. "
+                + "Bitte Server, Port, Internetverbindung und Sicherheitsmodus prüfen. (\(error.localizedDescription))"
+        }
+
+        return "Sync-Fehler für \(account.email): \(error.localizedDescription)"
     }
 
     // MARK: – Message → EmailMessage

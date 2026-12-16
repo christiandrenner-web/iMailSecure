@@ -2,6 +2,10 @@
 import Foundation
 import SwiftUI
 
+extension Notification.Name {
+    static let openSettingsTab = Notification.Name("io.imailsecure.openSettingsTab")
+}
+
 // MARK: – String / E-Mail
 
 extension String {

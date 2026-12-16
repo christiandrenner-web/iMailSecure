@@ -86,7 +86,7 @@ struct AccountDetailView: View {
             } header: {
                 Text("Zertifikate")
             } footer: {
-                Text("Beim ersten Verbinden wird der SHA-256-Fingerabdruck des Server-Zertifikats gespeichert. Ändert er sich, bricht die App die Verbindung ab. Zurücksetzen nur, wenn du das neue Zertifikat geprüft hast.")
+                Text("Beim ersten Verbinden wird der SHA-256-Fingerabdruck des Server-Zertifikats gespeichert. Ändert er sich, bricht die App die Verbindung ab. Zurücksetzen nur, wenn du das neue Zertifikat geprüft hast. Hinweis: Für STARTTLS-Ports (z. B. IMAP 143/SMTP 587) kann kein Fingerabdruck vorab gepinnt werden; dort greift die normale TLS-Zertifikatsprüfung.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

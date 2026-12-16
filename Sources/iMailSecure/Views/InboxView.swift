@@ -64,20 +64,34 @@ struct InboxView: View {
             }
             .safeAreaInset(edge: .top) {
                 if let error = mailStore.lastSyncError, !error.isEmpty {
-                    HStack(alignment: .top, spacing: 8) {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.orange)
-                        Text(error)
-                            .font(.caption)
-                            .foregroundStyle(.primary)
-                        Spacer()
-                        Button {
-                            mailStore.lastSyncError = nil
-                        } label: {
-                            Image(systemName: "xmark.circle.fill")
-                                .foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(alignment: .top, spacing: 8) {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                                .foregroundStyle(.orange)
+                            Text(error)
+                                .font(.caption)
+                                .foregroundStyle(.primary)
+                                .textSelection(.enabled)
+                            Spacer()
+                            Button {
+                                mailStore.lastSyncError = nil
+                            } label: {
+                                Image(systemName: "xmark.circle.fill")
+                                    .foregroundStyle(.secondary)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Fehlermeldung schließen")
                         }
-                        .buttonStyle(.plain)
+                        HStack(spacing: 12) {
+                            Text("Tipp: Konto öffnen und Server/Passwort prüfen.")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                            Button("Einstellungen") {
+                                NotificationCenter.default.post(name: .openSettingsTab, object: nil)
+                            }
+                            .font(.caption2.bold())
+                        }
                     }
                     .padding(10)
                     .background(.thinMaterial)

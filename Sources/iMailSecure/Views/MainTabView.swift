@@ -26,6 +26,9 @@ struct MainTabView: View {
                 composeButton
             }
         }
+        .onReceive(NotificationCenter.default.publisher(for: .openSettingsTab)) { _ in
+            selectedTab = 1
+        }
     }
 
     private var composeButton: some View {
