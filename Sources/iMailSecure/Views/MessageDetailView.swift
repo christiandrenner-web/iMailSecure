@@ -7,10 +7,22 @@ struct MessageDetailView: View {
     @EnvironmentObject var accountStore: AccountStore
     @Environment(\.dismiss) private var dismiss
 
-    let message: EmailMessage
+    /// Alle Nachrichten der aktuellen Liste in Anzeigereihenfolge. Vorherige/
+    /// Nächste wechselt innerhalb dieser Ansicht, ohne einen weiteren Eintrag
+    /// in den Navigations-Stack zu legen.
+    let messages: [EmailMessage]
+    @State private var currentIndex: Int
 
-    @State private var showReply          = false
-    @State private var showForward        = false
+    private var message: EmailMessage { messages[currentIndex] }
+    private var hasPrevious: Bool { currentIndex > 0 }
+    private var hasNext: Bool { currentIndex < messages.count - 1 }
+
+    init(messages: [EmailMessage], currentIndex: Int) {
+        self.messages = messages
+        _currentIndex = State(initialValue: currentIndex)
+    }
+
+    @State private var composeMode: DetailComposeMode? = nil
 
     // MDN-Dialog
     @State private var showMDNDialog      = false
@@ -56,36 +68,43 @@ struct MessageDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            ScrollViewReader { proxy in
+                VStack(alignment: .leading, spacing: 16) {
 
-                headerSection
+                    headerSection
 
-                Divider()
+                    Divider()
 
-                // PGP-Status (nur bei signierten/verschlüsselten Mails)
-                if message.pgpState != .none {
-                    pgpStatusSection
+                    // PGP-Status (nur bei signierten/verschlüsselten Mails)
+                    if message.pgpState != .none {
+                        pgpStatusSection
+                    }
+
+                    // Lesebestätigungs-Banner (empfangen)
+                    if message.receiptReceived {
+                        MDNBannerView(message: message)
+                    }
+
+                    // MDN-Anfrage-Banner (jemand will von uns eine Bestätigung)
+                    if message.mdnRequested && !mdnSentConfirmed {
+                        mdnRequestBanner
+                    }
+
+                    // Nachrichtentext – Stufe 1: reiner Text
+                    messageBodySection
+
+                    // Anhänge
+                    if !visibleAttachments.isEmpty {
+                        attachmentsSection
+                    }
                 }
-
-                // Lesebestätigungs-Banner (empfangen)
-                if message.receiptReceived {
-                    MDNBannerView(message: message)
-                }
-
-                // MDN-Anfrage-Banner (jemand will von uns eine Bestätigung)
-                if message.mdnRequested && !mdnSentConfirmed {
-                    mdnRequestBanner
-                }
-
-                // Nachrichtentext – Stufe 1: reiner Text
-                messageBodySection
-
-                // Anhänge
-                if !visibleAttachments.isEmpty {
-                    attachmentsSection
+                .padding()
+                .id("detail.top")
+                .onChange(of: message.listID) { _ in
+                    // Nach Vorherige/Nächste wieder oben beginnen.
+                    withAnimation { proxy.scrollTo("detail.top", anchor: .top) }
                 }
             }
-            .padding()
         }
         // Stabiler Anker für die Oberflächentests: Erscheint nur, wenn die
         // Detailansicht wirklich offen ist — unabhängig von der Sprache und
@@ -167,9 +186,18 @@ struct MessageDetailView: View {
         .sheet(isPresented: $showShareSheet, onDismiss: cleanupTmpDir) {
             ShareSheet(items: shareItems)
         }
-        // Antwort-Sheet
-        .sheet(isPresented: $showReply) {
-            replySheet
+        // Antwort / Allen antworten / Weiterleiten
+        .sheet(item: $composeMode) { mode in
+            if let account = accountStore.accounts.first(where: { $0.id == message.accountID })
+                ?? accountStore.accounts.first {
+                DetailComposeSheet(
+                    account: account,
+                    message: message,
+                    mode: mode
+                ) { draft, account in
+                    mailStore.saveSentMessage(draft: draft, account: account)
+                }
+            }
         }
         // D2 – externe Links nur nach Bestätigung öffnen
         .confirmationDialog(
@@ -206,11 +234,20 @@ struct MessageDetailView: View {
         } message: {
             Text("Bilder und Stylesheets werden dann von Servern des Absenders geladen. Dabei überträgst du deine IP-Adresse, und der Absender kann erkennen, dass du die Mail geöffnet hast (Tracking-Pixel).")
         }
-        .onChange(of: message.id) {
+        .onChange(of: message.listID) {
+            // Kein Zustand der alten Mail darf in der nächsten auftauchen.
             showHTML = false
             htmlRenderFailed = false
             htmlContentHeight = 320
             remoteAllowedForMessage = false
+            showRemoteContentDialog = false
+            pendingExternalURL = nil
+            pgpStatus = nil
+            decryptedContent = nil
+            decryptError = nil
+            mdnSentConfirmed = false
+            composeMode = nil
+            selectedAttachment = nil
         }
     }
 
@@ -745,37 +782,73 @@ struct MessageDetailView: View {
     @ToolbarContentBuilder
     private var toolbarItems: some ToolbarContent {
         ToolbarItemGroup(placement: .platformTopBarTrailing) {
-            Button { showReply = true } label: {
-                Image(systemName: "arrowshape.turn.up.left")
-            }
-            Button { showForward = true } label: {
-                Image(systemName: "arrowshape.turn.up.right")
-            }
-            Button(role: .destructive) {
-                mailStore.delete(message)
-                dismiss()
+            Menu {
+                Section {
+                    Button {
+                        composeMode = .reply
+                    } label: {
+                        Label("Antworten", systemImage: "arrowshape.turn.up.left")
+                    }
+                    .accessibilityIdentifier("detail.reply")
+
+                    Button {
+                        composeMode = .replyAll
+                    } label: {
+                        Label("Allen antworten", systemImage: "arrowshape.turn.up.left.2")
+                    }
+                    .accessibilityIdentifier("detail.replyAll")
+
+                    Button {
+                        composeMode = .forward
+                    } label: {
+                        Label("Weiterleiten", systemImage: "arrowshape.turn.up.right")
+                    }
+                    .accessibilityIdentifier("detail.forward")
+                }
+
+                Section {
+                    Button(role: .destructive) {
+                        mailStore.delete(message)
+                        dismiss()
+                    } label: {
+                        Label("Löschen", systemImage: "trash")
+                    }
+                    .accessibilityIdentifier("detail.delete")
+                }
+
+                Section {
+                    Button {
+                        movePrevious()
+                    } label: {
+                        Label("Vorherige Nachricht", systemImage: "chevron.up")
+                    }
+                    .disabled(!hasPrevious)
+                    .accessibilityIdentifier("detail.previous")
+
+                    Button {
+                        moveNext()
+                    } label: {
+                        Label("Nächste Nachricht", systemImage: "chevron.down")
+                    }
+                    .disabled(!hasNext)
+                    .accessibilityIdentifier("detail.next")
+                }
             } label: {
-                Image(systemName: "trash")
+                Image(systemName: "ellipsis.circle")
             }
+            .accessibilityLabel("Aktionen")
+            .accessibilityIdentifier("detail.actions")
         }
     }
 
-    // MARK: – Antwort-Sheet
+    private func moveNext() {
+        guard currentIndex + 1 < messages.count else { return }
+        currentIndex += 1
+    }
 
-    @ViewBuilder
-    private var replySheet: some View {
-        if let account = accountStore.accounts.first(where: { $0.id == message.accountID })
-            ?? accountStore.accounts.first {
-            let vm: ComposeViewModel = {
-                let v = ComposeViewModel(account: account)
-                v.prepareReply(to: message)
-                v.onSent = { draft in
-                    mailStore.saveSentMessage(draft: draft, account: account)
-                }
-                return v
-            }()
-            ComposeView(viewModel: vm)
-        }
+    private func movePrevious() {
+        guard currentIndex > 0 else { return }
+        currentIndex -= 1
     }
 
     // MARK: – Aktionen
@@ -851,6 +924,51 @@ struct MessageDetailView: View {
         if mime.contains("word") || mime.contains("document")  { return "doc.text" }
         if mime.contains("sheet") || mime.contains("excel")    { return "tablecells" }
         return "doc"
+    }
+}
+
+// MARK: – Aktions-Menü: Entwurf vorbereiten
+
+private enum DetailComposeMode: Int, Identifiable {
+    case reply
+    case replyAll
+    case forward
+
+    var id: Int { rawValue }
+}
+
+/// Eigener View mit `@StateObject`, damit der vorbereitete Entwurf beim
+/// Neuzeichnen der Detailansicht nicht verworfen wird (sonst verschwinden
+/// bereits getippte Empfänger und Text wieder).
+private struct DetailComposeSheet: View {
+    let account: EmailAccount
+    let message: EmailMessage
+    let mode: DetailComposeMode
+    let onSent: (EmailDraft, EmailAccount) -> Void
+
+    @StateObject private var vm: ComposeViewModel
+
+    init(account: EmailAccount,
+         message: EmailMessage,
+         mode: DetailComposeMode,
+         onSent: @escaping (EmailDraft, EmailAccount) -> Void) {
+        self.account = account
+        self.message = message
+        self.mode = mode
+        self.onSent = onSent
+
+        let vm = ComposeViewModel(account: account)
+        switch mode {
+        case .reply:     vm.prepareReply(to: message)
+        case .replyAll:  vm.prepareReplyAll(to: message)
+        case .forward:   vm.prepareForward(to: message)
+        }
+        vm.onSent = { draft in onSent(draft, account) }
+        _vm = StateObject(wrappedValue: vm)
+    }
+
+    var body: some View {
+        ComposeView(viewModel: vm)
     }
 }
 

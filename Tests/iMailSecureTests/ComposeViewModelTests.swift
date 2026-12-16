@@ -69,6 +69,68 @@ final class ComposeViewModelTests: XCTestCase {
         XCTAssertTrue(fresh.subject.isEmpty)
     }
 
+    @MainActor
+    func testReplyAllExcludesOwnAddressAndDuplicates() {
+        let ownAccount = account()
+        let vm = ComposeViewModel(account: ownAccount, defaults: defaults)
+        let message = EmailMessage(
+            id: "<replyall@example.org>",
+            uid: 1,
+            accountID: ownAccount.id,
+            from: EmailAddress(address: "sender@example.org"),
+            to: [
+                EmailAddress(address: ownAccount.email),
+                EmailAddress(address: "friend@example.org"),
+                EmailAddress(address: "SENDER@example.org")
+            ],
+            cc: [EmailAddress(address: "cc@example.net")],
+            subject: "Runde",
+            date: Date(timeIntervalSince1970: 1_700_000_000),
+            body: "Originaltext"
+        )
+
+        vm.prepareReplyAll(to: message)
+
+        XCTAssertEqual(
+            vm.draft.to.map(\.address),
+            ["sender@example.org", "friend@example.org", "cc@example.net"]
+        )
+        XCTAssertEqual(vm.draft.subject, "Re: Runde")
+        XCTAssertTrue(vm.draft.body.contains("Originaltext"))
+    }
+
+    @MainActor
+    func testForwardKeepsBodyAndAttachmentsWithoutRecipients() {
+        let ownAccount = account()
+        let vm = ComposeViewModel(account: ownAccount, defaults: defaults)
+        let attachment = EmailAttachment(
+            filename: "info.pdf",
+            mimeType: "application/pdf",
+            data: Data("pdf".utf8)
+        )
+        let message = EmailMessage(
+            id: "<forward@example.org>",
+            uid: 2,
+            accountID: ownAccount.id,
+            from: EmailAddress(name: "Alice", address: "alice@example.org"),
+            to: [EmailAddress(address: ownAccount.email)],
+            cc: [],
+            subject: "Doku",
+            date: Date(timeIntervalSince1970: 1_700_000_000),
+            body: "Bitte weiterleiten",
+            attachments: [attachment]
+        )
+
+        vm.prepareForward(to: message)
+
+        XCTAssertEqual(vm.draft.subject, "Fwd: Doku")
+        XCTAssertTrue(vm.draft.toText.isEmpty)
+        XCTAssertTrue(vm.draft.ccText.isEmpty)
+        XCTAssertTrue(vm.draft.body.contains("Bitte weiterleiten"))
+        XCTAssertEqual(vm.draft.attachments.count, 1)
+        XCTAssertEqual(vm.draft.attachments.first?.filename, "info.pdf")
+    }
+
     // MARK: – Helfer
 
     private func account() -> EmailAccount {

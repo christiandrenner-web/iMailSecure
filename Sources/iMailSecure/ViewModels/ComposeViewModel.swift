@@ -57,14 +57,63 @@ final class ComposeViewModel: ObservableObject {
 
     func prepareReply(to message: EmailMessage) {
         draft.toText  = message.from.formatted
-        draft.subject = message.subject.hasPrefix("Re:") ? message.subject : "Re: \(message.subject)"
+        draft.subject = replySubject(for: message.subject)
+        draft.body    = quoteBody(for: message)
+    }
+
+    /// Antwort an alle: Absender, alle To- und alle Cc-Empfänger — ohne das
+    /// eigene Konto und ohne doppelte Adressen. Das eigene Konto wird
+    /// entfernt, weil man sonst eine zweite Kopie der Antwort erhält.
+    func prepareReplyAll(to message: EmailMessage) {
+        let ownAddress = account.email.lowercased()
+        let recipients = ([message.from] + message.to + message.cc)
+            .map(\.address)
+            .filter { !$0.isEmpty && $0.lowercased() != ownAddress }
+
+        var seen = Set<String>()
+        let unique = recipients.filter { seen.insert($0.lowercased()).inserted }
+
+        draft.toText  = unique.joined(separator: ", ")
+        draft.ccText  = ""
+        draft.bccText = ""
+        draft.subject = replySubject(for: message.subject)
+        draft.body    = quoteBody(for: message)
+    }
+
+    /// Weiterleiten: Empfänger bleibt leer, damit nicht versehentlich der
+    /// Absender der Originalmail die Weiterleitung zurück erhält. Anhänge
+    /// werden übernommen — eine Weiterleitung ohne Anhang wäre irreführend.
+    func prepareForward(to message: EmailMessage) {
+        let header = String(
+            format: String(localized: "compose.forward.quote",
+                           defaultValue: "Weitergeleitete Nachricht von %1$@ an %2$@, am %3$@:"),
+            message.from.formatted,
+            message.to.map(\.formatted).joined(separator: ", "),
+            message.date.formatted()
+        )
+
+        draft.toText      = ""
+        draft.ccText      = ""
+        draft.bccText     = ""
+        draft.subject     = message.subject.hasPrefix("Fwd:")
+            ? message.subject
+            : "Fwd: \(message.subject)"
+        draft.body        = "\n\n---\n\(header)\n\(message.body)"
+        draft.attachments = message.attachments
+    }
+
+    private func replySubject(for subject: String) -> String {
+        subject.hasPrefix("Re:") ? subject : "Re: \(subject)"
+    }
+
+    private func quoteBody(for message: EmailMessage) -> String {
         let quoteHeader = String(
             format: String(localized: "compose.reply.quote",
                            defaultValue: "Am %1$@ schrieb %2$@:"),
             message.date.formatted(),
             message.from.formatted
         )
-        draft.body    = "\n\n---\n\(quoteHeader)\n\(message.body)"
+        return "\n\n---\n\(quoteHeader)\n\(message.body)"
     }
 
     func sendDraft() {

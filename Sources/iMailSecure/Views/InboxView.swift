@@ -11,9 +11,11 @@ struct InboxView: View {
     var body: some View {
         NavigationStack {
             List {
-                ForEach(vm.filteredMessages(from: mailStore), id: \.listID) { message in
+                let displayed = vm.filteredMessages(from: mailStore)
+                ForEach(displayed.indices, id: \.self) { index in
+                    let message = displayed[index]
                     NavigationLink {
-                        MessageDetailView(message: message)
+                        MessageDetailView(messages: displayed, currentIndex: index)
                     } label: {
                         MessageRowView(message: message)
                     }

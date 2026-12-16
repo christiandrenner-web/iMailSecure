@@ -83,6 +83,18 @@
         }
       }
     },
+    "NSContactsUsageDescription" : {
+      "comment" : "Privacy - Contacts Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "iMail Secure darf deine Kontakte nur nach deiner Zustimmung durchsuchen, um E-Mail-Adressen beim Schreiben vorzuschlagen. Kontakte werden nicht übertragen."
+          }
+        }
+      }
+    },
     "NSFaceIDUsageDescription" : {
       "comment" : "Privacy - Face ID Usage Description",
       "localizations" : {

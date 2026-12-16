@@ -216,7 +216,7 @@
 		1AC7759BCC272D7FF8CBB49C /* EmailHeaderBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmailHeaderBuilder.swift; sourceTree = "<group>"; };
 		1BB6842DDC26775742F40480 /* PaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallView.swift; sourceTree = "<group>"; };
 		1D00E34566BA61E1261B4A62 /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
-		1FB4C248A951094849F79BD9 /* iMailSecure.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = iMailSecure.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1FB4C248A951094849F79BD9 /* iMailSecure.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = iMailSecure.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2052F34A14F9105107E0DD7C /* PGPKit.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = PGPKit.xcframework; path = Crypto/build/PGPKit.xcframework; sourceTree = "<group>"; };
 		21696189A4A7D084F74BA21B /* ComposeViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposeViewModelTests.swift; sourceTree = "<group>"; };
 		21D84802D3FFAA1D2C0EFA22 /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
@@ -276,10 +276,10 @@
 		B7DED84CEB02367120E1FCA2 /* PGPSignatureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PGPSignatureTests.swift; sourceTree = "<group>"; };
 		B7F816CA8ED534905260C394 /* ContactAccessManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactAccessManager.swift; sourceTree = "<group>"; };
 		BD1DB573997EBAEC0171080E /* MailSyncEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MailSyncEngine.swift; sourceTree = "<group>"; };
-		BDFDFD847F5EFDF05563239D /* iMailSecure.storekit */ = {isa = PBXFileReference; path = iMailSecure.storekit; sourceTree = "<group>"; };
+		BDFDFD847F5EFDF05563239D /* iMailSecure.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = iMailSecure.storekit; sourceTree = "<group>"; };
 		C3AF1FFCDBA40290F9D5EACF /* ComposeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposeView.swift; sourceTree = "<group>"; };
 		C3B6F372A04E86A5199F7290 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		CDC51945EB87A0DDB24BD6D3 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		CDC51945EB87A0DDB24BD6D3 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		D25AD2D0561A2545B7E36CA4 /* PGPOutgoingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PGPOutgoingTests.swift; sourceTree = "<group>"; };
 		D2B8BB8112A4323D969E0CF3 /* Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Extensions.swift; sourceTree = "<group>"; };
 		D38AF3044D9DB6C6C1DAA237 /* SnapshotHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotHelper.swift; sourceTree = "<group>"; };
@@ -668,9 +668,6 @@
 						DevelopmentTeam = "";
 					};
 					D9001073440F6E8072DDE474 = {
-						DevelopmentTeam = "";
-					};
-					DA03BCA0FFFA65F0CB373457 = {
 						DevelopmentTeam = "";
 					};
 				};
@@ -1074,6 +1071,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = 849UUTA55W;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"\"Crypto/build\"",
@@ -1143,6 +1141,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = 849UUTA55W;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"\"Crypto/build\"",
