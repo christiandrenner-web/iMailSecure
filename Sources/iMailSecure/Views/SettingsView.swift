@@ -135,6 +135,26 @@ struct SettingsView: View {
                     Toggle("Lesebestätigung standardmäßig anfordern", isOn: $defaultRequestMDN)
                 }
 
+                #if DEBUG
+                Section {
+                    Picker("Stufe", selection: Binding(
+                        get: { subscription.debugTierOverride ?? .free },
+                        set: { subscription.setDebugTier($0) }
+                    )) {
+                        Text("Free erzwingen").tag(Tier.free)
+                        Text("Pro erzwingen").tag(Tier.pro)
+                        Text("Lifetime erzwingen").tag(Tier.lifetime)
+                    }
+                    Button("Debug-Override zurücksetzen") {
+                        subscription.setDebugTier(nil)
+                    }
+                } header: {
+                    Text("Entwickler")
+                } footer: {
+                    Text("Nur Debug-Build: schaltet Pro-Funktionen lokal frei, damit du mehrere Konten/Ordner auf dem Gerät testen kannst.")
+                }
+                #endif
+
                 // Info
                 Section("Über iMail Secure") {
                     LabeledContent("Version", value: AppConstants.appVersion)

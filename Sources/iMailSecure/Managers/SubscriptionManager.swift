@@ -35,6 +35,10 @@ final class SubscriptionManager: ObservableObject {
     private var updatesTask: Task<Void, Never>?
     private let keychain = KeychainManager.shared
     private static let cachedTierKey = "subscription.tier"
+    #if DEBUG
+    private static let debugTierKey = "imailsecure.debug.tier"
+    @Published private(set) var debugTierOverride: Tier?
+    #endif
 
     // MARK: – Lebenszyklus
 
@@ -55,6 +59,12 @@ final class SubscriptionManager: ObservableObject {
            index + 1 < arguments.count,
            let tier = Tier(rawValue: arguments[index + 1]) {
             self.tier = tier
+            debugTierOverride = tier
+            overridden = true
+        } else if let raw = UserDefaults.standard.string(forKey: Self.debugTierKey),
+                  let tier = Tier(rawValue: raw) {
+            self.tier = tier
+            debugTierOverride = tier
             overridden = true
         }
         #endif
@@ -151,6 +161,25 @@ final class SubscriptionManager: ObservableObject {
         }
     }
 
+    #if DEBUG
+    /// Nur Debug: schaltet Pro/Lifetime lokal frei, damit Geräte-Tests ohne
+    /// StoreKit-Konfiguration möglich sind. Beeinflusst keine Release-Builds.
+    func setDebugTier(_ tier: Tier?) {
+        debugTierOverride = tier
+        if let tier {
+            UserDefaults.standard.set(tier.rawValue, forKey: Self.debugTierKey)
+            self.tier = tier
+            message = "Debug: \(tier.rawValue) aktiv"
+        } else {
+            UserDefaults.standard.removeObject(forKey: Self.debugTierKey)
+            self.tier = .free
+            message = "Debug: Override zurückgesetzt (StoreKit-Status wird geladen)"
+            start()
+            Task { await refreshEntitlements() }
+        }
+    }
+    #endif
+
     func restore() async {
         do {
             try await AppStore.sync()
@@ -182,6 +211,10 @@ final class SubscriptionManager: ObservableObject {
 
     /// Setzt die Stufe und merkt sie für den Offline-Start.
     func apply(productIDs: Set<String>) {
+        #if DEBUG
+        // Debug-Override hat Vorrang (Gerätetests ohne StoreKit).
+        if debugTierOverride != nil { return }
+        #endif
         let newTier = Entitlement.tier(forActiveProductIDs: productIDs)
         guard newTier != tier else { return }
         tier = newTier
