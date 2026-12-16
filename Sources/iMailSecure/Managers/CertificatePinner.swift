@@ -121,24 +121,35 @@ final class CertificatePinner: NSObject, @unchecked Sendable {
             config.timeoutIntervalForRequest  = 10
             config.timeoutIntervalForResource = 15
 
+            // Der Probe-Delegate bekommt das Zertifikat bereits beim TLS-Challenge.
+            // Danach darf der HTTP-Task nicht weiterlaufen: Auf einem reinen IMAP-
+            // Port kommt nie eine HTTP-Antwort, der Task würde bis zum Resource-
+            // Timeout hängen und NSURLErrorDomain/-1001 in die Konsole loggen.
+            let probe = TLSProbeBox()
             let delegate = TLSProbeDelegate { result in
+                probe.task?.cancel()
+                probe.session?.invalidateAndCancel()
                 continuation.resume(with: result)
             }
+
             let session = URLSession(
                 configuration: config,
                 delegate: delegate,
                 delegateQueue: OperationQueue()
             )
+            probe.session = session
 
             // HTTPS-Probe: Der TLS-Handshake läuft vollständig durch,
             // auch wenn der Server kein HTTP spricht. Den HTTP-Response ignorieren wir.
             guard let url = URL(string: "https://\(host):\(port)/") else {
+                session.invalidateAndCancel()
                 continuation.resume(throwing: PinningError.noCertificate)
                 return
             }
             let task = session.dataTask(with: url) { _, _, _ in
                 // HTTP-Antwort ignoriert — nur das Zertifikat aus dem Delegate interessiert.
             }
+            probe.task = task
             task.resume()
         }
     }
@@ -184,6 +195,13 @@ final class CertificatePinner: NSObject, @unchecked Sendable {
 
 // MARK: – TLS-Probe Delegate (privat)
 
+/// Hält Session/Task, damit der Delegate den HTTP-Request nach dem
+/// Zertifikat-Read sofort abbrechen kann.
+private final class TLSProbeBox: @unchecked Sendable {
+    var task: URLSessionTask?
+    var session: URLSession?
+}
+
 private final class TLSProbeDelegate: NSObject, URLSessionDelegate, @unchecked Sendable {
     private let completion: (Result<String, Error>) -> Void
     private var hasCompleted = false
@@ -197,13 +215,16 @@ private final class TLSProbeDelegate: NSObject, URLSessionDelegate, @unchecked S
         didReceive challenge: URLAuthenticationChallenge,
         completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void
     ) {
-        // Immer Standard-Validierung — wir ERGÄNZEN die BoringSSL-Prüfung, ersetzen sie nicht
-        defer { completionHandler(.performDefaultHandling, nil) }
-
+        // Immer Standard-Validierung — wir ERGÄNZEN die BoringSSL-Prüfung, ersetzen sie nicht.
+        // Die Completion muss vor `finish` gerufen werden: `finish` bricht den Task ab
+        // und invalidiert die Session.
         guard !hasCompleted,
               challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodServerTrust,
               let trust = challenge.protectionSpace.serverTrust
-        else { return }
+        else {
+            completionHandler(.performDefaultHandling, nil)
+            return
+        }
 
         // Leaf-Zertifikat extrahieren (iOS 15+ API, Fallback für iOS 14)
         let leaf: SecCertificate?
@@ -214,6 +235,7 @@ private final class TLSProbeDelegate: NSObject, URLSessionDelegate, @unchecked S
         }
 
         guard let cert = leaf else {
+            completionHandler(.performDefaultHandling, nil)
             finish(with: .failure(PinningError.noCertificate))
             return
         }
@@ -223,6 +245,7 @@ private final class TLSProbeDelegate: NSObject, URLSessionDelegate, @unchecked S
         let digest      = SHA256.hash(data: certData)
         let fingerprint = digest.map { String(format: "%02x", $0) }.joined(separator: ":")
 
+        completionHandler(.performDefaultHandling, nil)
         finish(with: .success(fingerprint))
     }
 

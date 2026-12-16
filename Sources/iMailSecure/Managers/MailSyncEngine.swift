@@ -49,24 +49,31 @@ final class MailSyncEngine {
 
     /// Vollständiger Abgleich: Ordnerliste holen und den Posteingang laden.
     /// Wird beim App-Start und bei „Alle aktualisieren" aufgerufen.
+    ///
+    /// Beides läuft in einer einzigen IMAP-Verbindung: sonst baut jeder Sync
+    /// zwei Verbindungen auf (mit je TLS-Probe und Login), was bei Konten mit
+    /// fehlenden App-Passwörtern zu doppelten Fehlermeldungen führt.
     func initialSync() async {
-        let folders: [MailFolder]
+        let result: (folders: [MailFolder], messages: [EmailMessage])
         do {
-            folders = try await fetchFolders()
+            result = try await withServer { server in
+                let folders = try await self.listFolders(from: server)
+                // Fallback „INBOX" nur für Server, die den Posteingang nicht als
+                // auswählbaren Ordner melden. Das ist selten, aber billig abzufangen.
+                let inbox = folders.first { $0.role == .inbox }?.name ?? "INBOX"
+                let messages = try await self.fetchMessages(from: server, folder: inbox)
+                return (folders, messages)
+            }
         } catch {
             await report(error)
             return
         }
 
         await MainActor.run {
-            mailStore?.setFolders(folders, for: account.id)
+            mailStore?.setFolders(result.folders, for: account.id)
+            mailStore?.merge(incoming: result.messages)
             mailStore?.lastSyncError = nil
         }
-
-        // Fallback „INBOX" nur für Server, die den Posteingang nicht als
-        // auswählbaren Ordner melden. Das ist selten, aber billig abzufangen.
-        let inbox = folders.first { $0.role == .inbox }?.name ?? "INBOX"
-        await sync(folderNamed: inbox)
     }
 
     /// Nur die Ordnerliste neu laden. Wird nach dem Anlegen eines Ordners
