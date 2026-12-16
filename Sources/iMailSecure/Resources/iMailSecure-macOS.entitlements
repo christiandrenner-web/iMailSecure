@@ -33,8 +33,8 @@
   <string>development</string> -->
 
   <!-- ─── Background Fetch / Background Tasks ─────────────────── -->
-  <key>com.apple.developer.background-fetch</key>
-  <true/>
+  <!-- Kein eigenes Entitlement nötig: Hintergrundabruf wird plattformspezifisch
+       über BackgroundModes/Info.plist konfiguriert, nicht über diesen Schlüssel. -->
 
   <!-- ─── Hardened Runtime (Notarization Pflicht) ─────────────── -->
   <key>com.apple.security.cs.allow-jit</key>

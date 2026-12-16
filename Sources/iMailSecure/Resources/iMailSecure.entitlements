@@ -13,9 +13,7 @@
   <!-- Program ($99/Jahr) vorhanden ist.                         -->
 
   <!-- ─── Background Fetch ──────────────────────────────────── -->
-  <!-- Ermöglicht regelmäßigen Mail-Abruf im Hintergrund -->
-  <key>com.apple.developer.background-fetch</key>
-  <true/>
+  <!-- Kein eigenes Entitlement nötig: iOS nutzt UIBackgroundModes (fetch) in Info.plist. -->
 
   <!-- ─── Network Extensions (optional für VPN/Proxy) ──────── -->
   <!-- Nur aktivieren wenn benötigt -->
