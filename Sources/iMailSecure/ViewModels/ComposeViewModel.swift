@@ -13,7 +13,8 @@ final class ComposeViewModel: ObservableObject {
     private let account: EmailAccount
     private let smtpManager: SMTPManager
     private let defaults: UserDefaults
-    var onSent: ((EmailDraft) -> Void)?   // Callback → MailStore.saveSentMessage
+    var onSent: ((EmailDraft) -> Void)?       // Callback → MailStore.saveSentMessage
+    var onSaveDraft: ((EmailDraft) -> Void)?  // Callback → MailStore.saveDraft
 
     /// Signieren ist nur möglich, wenn für dieses Konto ein privater Schlüssel
     /// hinterlegt ist. Die Oberfläche zeigt den Schalter dann gar nicht erst
@@ -104,7 +105,8 @@ final class ComposeViewModel: ObservableObject {
 
     func saveDraft() {
         draft.lastModified = Date()
+        onSaveDraft?(draft)
         successMessage = String(localized: "compose.success.draft",
-                                defaultValue: "Entwurf gespeichert")
+                                defaultValue: "Im Postausgang gespeichert")
     }
 }

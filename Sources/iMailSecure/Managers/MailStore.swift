@@ -2,11 +2,25 @@
 import Foundation
 import Combine
 
+/// Ein noch nicht versendeter Entwurf im lokalen Postausgang.
+struct OutboxItem: Identifiable, Sendable {
+    let id: UUID            // entspricht draft.id
+    let accountID: UUID
+    let accountEmail: String
+    let accountName: String
+    let draft: EmailDraft
+    let createdAt: Date
+}
+
 @MainActor
 final class MailStore: ObservableObject {
     @Published var messages: [EmailMessage] = []
     @Published var isSyncing: Bool = false
     @Published var lastSyncError: String?
+
+    /// Lokaler Postausgang. Wird nie mit dem Server abgeglichen, sondern
+    /// nur beim Speichern/Senden eines Entwurfs verändert.
+    @Published private(set) var outboxItems: [OutboxItem] = []
 
     /// Ordner je Konto. Quelle ist die IMAP-LIST-Antwort des Servers.
     @Published private(set) var foldersByAccount: [UUID: [MailFolder]] = [:]
@@ -53,9 +67,16 @@ final class MailStore: ObservableObject {
         }
         // Offline-Cache für entfernte Konten bereinigen.
         for id in removedIDs { cache?.removeMessages(for: id) }
-        if case .folder(let id, _) = selection, !activeIDs.contains(id) {
+        switch selection {
+        case .folder(let id, _) where !activeIDs.contains(id):
             selection = nil
+        case .outbox(let id?) where !activeIDs.contains(id):
+            selection = nil
+        default:
+            break
         }
+        // Postausgang nur für noch vorhandene Konten behalten.
+        outboxItems = outboxItems.filter { activeIDs.contains($0.accountID) }
 
         for account in activeAccounts where engineAccounts[account.id] != account {
             syncEngines[account.id] = MailSyncEngine(account: account, mailStore: self)
@@ -99,15 +120,27 @@ final class MailStore: ObservableObject {
         defer { endSync() }
 
         switch selection {
-        case .unifiedInbox:
+        case .unifiedInbox, .unifiedFolder(.inbox):
             let engines = Array(syncEngines.values)
             await withTaskGroup(of: Void.self) { group in
                 for engine in engines {
                     group.addTask { await engine.syncInbox() }
                 }
             }
+        case .unifiedFolder(let role):
+            let targets: [(UUID, String)] = syncEngines.keys.compactMap { accountID in
+                guard let folder = folder(for: accountID, role: role) else { return nil }
+                return (accountID, folder.name)
+            }
+            await withTaskGroup(of: Void.self) { group in
+                for (accountID, name) in targets {
+                    group.addTask { await self.syncEngines[accountID]?.sync(folderNamed: name) }
+                }
+            }
         case .folder(let accountID, let folder):
             await syncEngines[accountID]?.sync(folderNamed: folder.name)
+        case .outbox:
+            break // lokal – kein Netzwerkzugriff nötig
         }
     }
 
@@ -132,11 +165,11 @@ final class MailStore: ObservableObject {
     func fallBackToFreeSelection() {
         guard let selection else { return }
         switch selection {
-        case .unifiedInbox:
+        case .unifiedInbox, .unifiedFolder:
             self.selection = firstInboxSelection()
         case .folder(let accountID, let folder) where folder.requiresPro:
             self.selection = defaultSelection(for: accountID, in: folders(for: accountID))
-        case .folder:
+        case .folder, .outbox:
             break
         }
     }
@@ -166,7 +199,7 @@ final class MailStore: ObservableObject {
             if id == accountID, !cleaned.contains(where: { $0.name == folder.name }) {
                 selection = defaultSelection(for: accountID, in: cleaned)
             }
-        case .some(.unifiedInbox):
+        case .some(.unifiedInbox), .some(.unifiedFolder), .some(.outbox):
             break
         }
     }
@@ -276,12 +309,64 @@ final class MailStore: ObservableObject {
         switch selection {
         case .unifiedInbox:
             filtered = messages.filter(isInbox)
+        case .unifiedFolder(let role):
+            filtered = messages.filter { message in
+                if let folder = folder(for: message.accountID, name: message.folder) {
+                    return folder.role == role
+                }
+                return role == .inbox && message.folder.uppercased() == "INBOX"
+            }
         case .folder(let accountID, let folder):
             filtered = messages.filter {
                 $0.accountID == accountID && $0.folder == folder.name
             }
+        case .outbox(let accountID):
+            let items = outboxItems.filter { item in
+                guard let accountID else { return true }
+                return item.accountID == accountID
+            }
+            filtered = items.map { Self.message(from: $0) }
         }
         return filtered.sorted { $0.date > $1.date }
+    }
+
+    private static func message(from item: OutboxItem) -> EmailMessage {
+        EmailMessage(
+            id: "<outbox-\(item.id.uuidString)@imailsecure.local>",
+            uid: 0,
+            accountID: item.accountID,
+            from: EmailAddress(name: item.accountName, address: item.accountEmail),
+            to: item.draft.to,
+            cc: item.draft.cc,
+            bcc: item.draft.bcc,
+            subject: item.draft.subject.isEmpty
+                ? String(localized: "compose.noSubject", defaultValue: "(kein Betreff)")
+                : item.draft.subject,
+            date: item.createdAt,
+            body: item.draft.body,
+            isRead: true,
+            folder: "Postausgang"
+        )
+    }
+
+    // MARK: – Direkte Sprünge
+
+    /// Öffnet den Posteingang eines Kontos – mit serverseitigem Ordner,
+    /// wenn vorhanden, sonst mit dem Standardnamen INBOX.
+    func selectInbox(for accountID: UUID) {
+        let folder = folder(for: accountID, role: .inbox)
+            ?? MailFolder(name: "INBOX", role: .inbox)
+        select(.folder(accountID: accountID, folder: folder))
+    }
+
+    func selectFolder(_ role: MailFolderRole, for accountID: UUID) {
+        let folder = folder(for: accountID, role: role)
+            ?? MailFolder(name: role.serverFallbackName, role: role)
+        select(.folder(accountID: accountID, folder: folder))
+    }
+
+    func selectOutbox(accountID: UUID? = nil) {
+        select(.outbox(accountID: accountID))
     }
 
     /// Rolle statt Namensvergleich: Ein Konto kann seinen Posteingang anders
@@ -308,6 +393,12 @@ final class MailStore: ObservableObject {
 
     // Lokal in den Papierkorb verschieben + auf dem Server dorthin bewegen.
     func delete(_ message: EmailMessage) {
+        // Entwürfe im lokalen Postausgang werden nur lokal entfernt.
+        if let outboxID = Self.outboxID(from: message.id) {
+            removeFromOutbox(id: outboxID)
+            return
+        }
+
         let trashName = folder(for: message.accountID, role: .trash)?.name
         let targetFolder = trashName ?? "Papierkorb"
 
@@ -330,6 +421,35 @@ final class MailStore: ObservableObject {
     func permanentlyDelete(_ message: EmailMessage) {
         messages.removeAll { $0.listID == message.listID }
         cache?.removeMessage(accountID: message.accountID, folder: message.folder, messageID: message.id)
+    }
+
+    private static func outboxID(from messageID: String) -> UUID? {
+        let prefix = "<outbox-"
+        guard messageID.hasPrefix(prefix), messageID.hasSuffix("@imailsecure.local>") else { return nil }
+        let start = messageID.index(messageID.startIndex, offsetBy: prefix.count)
+        let end = messageID.index(messageID.endIndex, offsetBy: "@imailsecure.local>".count)
+        return UUID(uuidString: String(messageID[start..<end]))
+    }
+
+    /// Entwurf im lokalen Postausgang ablegen (oder aktualisieren).
+    func saveDraft(_ draft: EmailDraft, account: EmailAccount) {
+        let item = OutboxItem(
+            id: draft.id,
+            accountID: account.id,
+            accountEmail: account.email,
+            accountName: account.displayName,
+            draft: draft,
+            createdAt: Date()
+        )
+        if let idx = outboxItems.firstIndex(where: { $0.id == draft.id }) {
+            outboxItems[idx] = item
+        } else {
+            outboxItems.append(item)
+        }
+    }
+
+    func removeFromOutbox(id: UUID) {
+        outboxItems.removeAll { $0.id == id }
     }
 
     // Gesendete Mail im Gesendet-Ordner des Kontos ablegen

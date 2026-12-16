@@ -16,7 +16,7 @@ import SwiftMail
 
 // MARK: – Rolle
 
-enum MailFolderRole: String, CaseIterable, Codable, Sendable {
+enum MailFolderRole: String, CaseIterable, Codable, Hashable, Sendable {
     case inbox
     case flagged
     /// „Wichtig" (RFC 8457 \Important, z. B. Gmail). Bewusst getrennt von
@@ -74,6 +74,24 @@ enum MailFolderRole: String, CaseIterable, Codable, Sendable {
     }
 
     var isSystem: Bool { self != .custom }
+
+    /// Üblicher Servername, wenn der Server den Ordner nicht über
+    /// LIST/SPECIAL-USE meldet. Für den lokalen Postausgang gibt es
+    /// bewusst keinen IMAP-Namen.
+    var serverFallbackName: String {
+        switch self {
+        case .inbox:    return "INBOX"
+        case .drafts:   return "Drafts"
+        case .sent:     return "Sent"
+        case .trash:    return "Trash"
+        case .junk:     return "Junk"
+        case .archive:  return "Archive"
+        case .flagged:  return "Flagged"
+        case .important: return "Important"
+        case .all:      return "All Mail"
+        case .custom:   return "Ordner"
+        }
+    }
 
     // MARK: Erkennung
 
@@ -364,16 +382,35 @@ enum MailFolderError: LocalizedError, Equatable {
 /// aggregiert alle Konten; `.folder` bleibt kontogebunden, weil IMAP-UIDs
 /// nur innerhalb eines Postfachs gültig sind.
 enum MailboxSelection: Hashable, Sendable {
+    /// Alle Konten, nur Posteingänge.
     case unifiedInbox
+    /// Alle Konten, ein Standardordner (z. B. Gesendet) über alle Konten hinweg.
+    case unifiedFolder(MailFolderRole)
+    /// Ein Ordner eines einzelnen Kontos.
     case folder(accountID: UUID, folder: MailFolder)
+    /// Lokaler Postausgang: noch nicht versendete Entwürfe.
+    /// `nil` = alle Konten.
+    case outbox(accountID: UUID?)
 
     var title: String {
         switch self {
         case .unifiedInbox:
             return String(localized: "folder.unified",
                           defaultValue: "Gemeinsamer Posteingang")
+        case .unifiedFolder(let role):
+            if role == .inbox {
+                return String(localized: "folder.unified",
+                              defaultValue: "Gemeinsamer Posteingang")
+            }
+            return String(
+                format: String(localized: "folder.unified.role",
+                               defaultValue: "Alle %@"),
+                role.displayName
+            )
         case .folder(_, let folder):
             return folder.displayName
+        case .outbox:
+            return String(localized: "folder.outbox", defaultValue: "Postausgang")
         }
     }
 }

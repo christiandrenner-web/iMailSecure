@@ -32,6 +32,11 @@ struct FolderListView: View {
             List {
                 Section {
                     unifiedInboxRow
+                    unifiedFolderRow(.sent)
+                    unifiedFolderRow(.drafts)
+                    outboxRow(accountID: nil, label: "Postausgang · alle Konten")
+                } header: {
+                    Text("Übersicht")
                 } footer: {
                     if !subscription.canUse(.unifiedInbox) {
                         Text("Der gemeinsame Posteingang bündelt alle Konten und ist Teil von Pro.")
@@ -41,8 +46,21 @@ struct FolderListView: View {
                 ForEach(activeAccounts) { account in
                     Section {
                         let folders = mailStore.folders(for: account.id)
+
+                        // Basisstruktur – immer sichtbar, auch wenn der Server
+                        // die Ordner nicht über SPECIAL-USE meldet.
+                        Button {
+                            mailStore.selectInbox(for: account.id)
+                            dismiss()
+                        } label: {
+                            Label("Posteingang", systemImage: "tray.fill")
+                        }
+                        standardFolderRow(.drafts, account: account, all: folders)
+                        standardFolderRow(.sent, account: account, all: folders)
+                        outboxRow(accountID: account.id, label: "Postausgang")
+
                         if folders.isEmpty {
-                            Text("Ordner werden beim nächsten Abgleich geladen.")
+                            Text("Weitere Ordner werden beim nächsten Abgleich geladen.")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         } else {
@@ -118,17 +136,72 @@ struct FolderListView: View {
                 isPresented: Binding(
                     get: { actionError != nil },
                     set: { if !$0 { actionError = nil } }
-                ),
-                presenting: actionError
-            ) { _ in
+                )
+            ) {
                 Button("OK", role: .cancel) {}
-            } message: { message in
-                Text(message)
+            } message: {
+                Text(actionError ?? "")
             }
         }
     }
 
     // MARK: – Zeilen
+
+    private func unifiedFolderRow(_ role: MailFolderRole) -> some View {
+        Button {
+            mailStore.selection = .unifiedFolder(role)
+            dismiss()
+        } label: {
+            Label("Alle \(role.displayName)", systemImage: icon(for: role))
+        }
+    }
+
+    private func outboxRow(accountID: UUID?, label: String) -> some View {
+        Button {
+            mailStore.selectOutbox(accountID: accountID)
+            dismiss()
+        } label: {
+            HStack {
+                Label(label, systemImage: "tray.and.arrow.up.fill")
+                Spacer()
+                let count = mailStore.outboxItems.filter { item in
+                    guard let accountID else { return true }
+                    return item.accountID == accountID
+                }.count
+                if count > 0 {
+                    Text("\(count)")
+                        .font(.caption2.bold())
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 6)
+                        .background(Color.accentColor, in: Capsule())
+                }
+            }
+        }
+    }
+
+    private func standardFolderRow(
+        _ role: MailFolderRole,
+        account: EmailAccount,
+        all: [MailFolder]
+    ) -> some View {
+        let resolved = all.first(where: { $0.role == role })
+            ?? MailFolder(name: role.serverFallbackName, role: role)
+        return Button {
+            mailStore.selectFolder(role, for: account.id)
+            dismiss()
+        } label: {
+            HStack {
+                Label(role.displayName, systemImage: icon(for: role))
+                Spacer()
+                if resolved.name == role.serverFallbackName
+                    && !all.contains(where: { $0.role == role }) {
+                    Text("nicht auf Server")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
 
     private var unifiedInboxRow: some View {
         Button {

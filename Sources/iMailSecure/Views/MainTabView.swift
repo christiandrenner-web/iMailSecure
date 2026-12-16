@@ -80,7 +80,11 @@ private struct ComposeSheetView: View {
         ComposeView(viewModel: vm)
             .onAppear {
                 vm.onSent = { draft in
+                    mailStore.removeFromOutbox(id: draft.id)
                     mailStore.saveSentMessage(draft: draft, account: account)
+                }
+                vm.onSaveDraft = { draft in
+                    mailStore.saveDraft(draft, account: account)
                 }
             }
     }

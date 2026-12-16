@@ -3,6 +3,7 @@ import SwiftUI
 
 struct InboxView: View {
     @EnvironmentObject var mailStore: MailStore
+    @EnvironmentObject var accountStore: AccountStore
     @EnvironmentObject var subscription: SubscriptionManager
     @StateObject private var vm = InboxViewModel()
     @State private var showFolders = false
@@ -47,6 +48,49 @@ struct InboxView: View {
                         Label("Ordner", systemImage: "folder")
                     }
                     .accessibilityIdentifier("inbox.folders")
+                }
+                ToolbarItem(placement: .principal) {
+                    Menu {
+                        Button {
+                            mailStore.selection = .unifiedInbox
+                        } label: {
+                            Label("Gemeinsamer Posteingang", systemImage: "tray.2.fill")
+                        }
+                        if !accountStore.accounts.isEmpty {
+                            Divider()
+                            ForEach(accountStore.accounts) { account in
+                                Button {
+                                    mailStore.selectInbox(for: account.id)
+                                } label: {
+                                    Label("Posteingang: \(account.email)", systemImage: "tray.fill")
+                                }
+                            }
+                            Divider()
+                            Button {
+                                mailStore.selection = .unifiedFolder(.sent)
+                            } label: {
+                                Label("Alle Gesendet", systemImage: "paperplane.fill")
+                            }
+                            Button {
+                                mailStore.selection = .unifiedFolder(.drafts)
+                            } label: {
+                                Label("Alle Entwürfe", systemImage: "doc.text.fill")
+                            }
+                            Button {
+                                mailStore.selectOutbox()
+                            } label: {
+                                Label("Postausgang (alle)", systemImage: "tray.and.arrow.up.fill")
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text(vm.title(for: mailStore))
+                                .font(.subheadline.weight(.semibold))
+                            Image(systemName: "chevron.down")
+                                .font(.caption2)
+                        }
+                    }
+                    .accessibilityIdentifier("inbox.selection")
                 }
                 ToolbarItem(placement: .platformTopBarTrailing) {
                     refreshButton
