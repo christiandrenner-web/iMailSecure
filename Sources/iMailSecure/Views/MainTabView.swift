@@ -57,11 +57,28 @@ struct MainTabView: View {
             Button("Abbrechen", role: .cancel) { }
         }
         .sheet(item: $composeAccount) { account in
-            let vm = ComposeViewModel(account: account)
-            let _ = { vm.onSent = { draft in
-                mailStore.saveSentMessage(draft: draft, account: account)
-            }}()
-            ComposeView(viewModel: vm)
+            ComposeSheetView(account: account)
         }
+    }
+}
+
+/// Wrapper, damit `onSent` zuverlässig vor dem Rendern des Compose-Sheets gesetzt ist.
+private struct ComposeSheetView: View {
+    @EnvironmentObject var mailStore: MailStore
+    @StateObject private var vm: ComposeViewModel
+    private let account: EmailAccount
+
+    init(account: EmailAccount) {
+        self.account = account
+        _vm = StateObject(wrappedValue: ComposeViewModel(account: account))
+    }
+
+    var body: some View {
+        ComposeView(viewModel: vm)
+            .onAppear {
+                vm.onSent = { draft in
+                    mailStore.saveSentMessage(draft: draft, account: account)
+                }
+            }
     }
 }

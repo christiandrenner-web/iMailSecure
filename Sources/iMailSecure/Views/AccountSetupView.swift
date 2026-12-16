@@ -205,7 +205,12 @@ struct AccountSetupView: View {
         // Zweite Sicherung: Die Einstellungen zeigen bei Erreichen des
         // Limits direkt die Paywall. Falls das Sheet trotzdem offen ist,
         // wird hier abgebrochen — kein Konto ohne Berechtigung.
-        guard subscription.canAddAccount(currentCount: accountStore.accounts.count) else {
+        #if DEBUG
+        let canAdd = true
+        #else
+        let canAdd = subscription.canAddAccount(currentCount: accountStore.accounts.count)
+        #endif
+        guard canAdd else {
             errorMessage = String(
                 localized: "account.error.limit",
                 defaultValue: "Die kostenlose Version unterstützt ein Konto. iMail Secure Pro hebt die Beschränkung auf."

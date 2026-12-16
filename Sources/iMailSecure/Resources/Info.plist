@@ -87,13 +87,6 @@
   <!-- <key>NSContactsUsageDescription</key>
   <string>iMail Secure kann deine Kontakte nutzen, um E-Mail-Adressen beim Schreiben vorzuschlagen. Deine Kontakte werden niemals an Dritte übermittelt.</string> -->
 
-  <!-- Push-Benachrichtigungen: nur Background Fetch aktiv; remote-notification erst nach
-       vollständiger Push-Implementierung und eigenem Push-Server aktivieren -->
-  <key>UIBackgroundModes</key>
-  <array>
-    <string>fetch</string>
-  </array>
-
   <!-- ─── Sonstiges ─────────────────────────────────────────────── -->
   <key>UILaunchScreen</key>
   <dict>

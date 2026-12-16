@@ -301,16 +301,23 @@ final class MailStore: ObservableObject {
     func markAsRead(_ message: EmailMessage) {
         if let idx = messages.firstIndex(where: { $0.listID == message.listID }) {
             messages[idx].isRead = true
+            let updated = messages[idx]
+            cache?.upsert(messages: [updated], for: updated.accountID, folder: updated.folder)
         }
     }
 
     // Lokal in den Papierkorb verschieben + auf dem Server dorthin bewegen.
     func delete(_ message: EmailMessage) {
         let trashName = folder(for: message.accountID, role: .trash)?.name
+        let targetFolder = trashName ?? "Papierkorb"
 
         if let idx = messages.firstIndex(where: { $0.listID == message.listID }) {
-            messages[idx].folder = trashName ?? "Papierkorb"
+            let oldFolder = messages[idx].folder
+            messages[idx].folder = targetFolder
             messages[idx].isMarkedDeleted = true
+            let moved = messages[idx]
+            cache?.removeMessage(accountID: moved.accountID, folder: oldFolder, messageID: moved.id)
+            cache?.upsert(messages: [moved], for: moved.accountID, folder: moved.folder)
         }
 
         // Nur wenn die UID gültig ist (> 0): verhindert den Absturz
@@ -322,6 +329,7 @@ final class MailStore: ObservableObject {
 
     func permanentlyDelete(_ message: EmailMessage) {
         messages.removeAll { $0.listID == message.listID }
+        cache?.removeMessage(accountID: message.accountID, folder: message.folder, messageID: message.id)
     }
 
     // Gesendete Mail im Gesendet-Ordner des Kontos ablegen
@@ -343,6 +351,7 @@ final class MailStore: ObservableObject {
             folder: folderName
         )
         messages.append(sent)
+        cache?.upsert(messages: [sent], for: sent.accountID, folder: sent.folder)
     }
 
     // MDN-Benachrichtigungen verarbeiten

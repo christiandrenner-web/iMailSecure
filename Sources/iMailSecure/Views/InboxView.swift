@@ -62,6 +62,27 @@ struct InboxView: View {
                         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
                 }
             }
+            .safeAreaInset(edge: .top) {
+                if let error = mailStore.lastSyncError, !error.isEmpty {
+                    HStack(alignment: .top, spacing: 8) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.orange)
+                        Text(error)
+                            .font(.caption)
+                            .foregroundStyle(.primary)
+                        Spacer()
+                        Button {
+                            mailStore.lastSyncError = nil
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundStyle(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .padding(10)
+                    .background(.thinMaterial)
+                }
+            }
             .sheet(isPresented: $showFolders) {
                 FolderListView()
             }

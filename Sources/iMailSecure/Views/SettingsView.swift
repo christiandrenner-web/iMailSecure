@@ -11,7 +11,12 @@ struct SettingsView: View {
     @ObservedObject private var remotePolicy = RemoteContentPolicy.shared
 
     private var canAddAccount: Bool {
-        subscription.canAddAccount(currentCount: accountStore.accounts.count)
+        #if DEBUG
+        // Entwickler-Tests: Kontoanlage nicht durch StoreKit-Limit blockieren.
+        return true
+        #else
+        return subscription.canAddAccount(currentCount: accountStore.accounts.count)
+        #endif
     }
 
     var body: some View {

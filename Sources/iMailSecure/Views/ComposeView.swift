@@ -1,6 +1,10 @@
 // ComposeView.swift
 import SwiftUI
 import UniformTypeIdentifiers
+#if os(iOS)
+import Contacts
+import ContactsUI
+#endif
 
 struct ComposeView: View {
     @ObservedObject var viewModel: ComposeViewModel
@@ -25,6 +29,12 @@ struct ComposeView: View {
                         .platformKeyboardType(.emailAddress)
                         .autocorrectionDisabled()
                         .platformNoAutocapitalization()
+                    #if os(iOS)
+                    ContactPickerButton { emails in
+                        appendRecipients(emails)
+                    }
+                    .font(.caption)
+                    #endif
                 }
 
                 // Betreff
@@ -204,4 +214,69 @@ struct ComposeView: View {
         if mime.contains("zip")     { return "archivebox" }
         return "doc"
     }
+
+    private func appendRecipients(_ emails: [String]) {
+        let cleaned = emails
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+        guard !cleaned.isEmpty else { return }
+        let existing = viewModel.draft.toText
+            .split(separator: ",")
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+        let merged = existing + cleaned.filter { !existing.contains($0) }
+        viewModel.draft.toText = merged.joined(separator: ", ")
+    }
 }
+
+#if os(iOS)
+/// System-Kontaktauswahl (kein eigener Contacts-Permission-Grant nötig).
+private struct ContactPickerButton: View {
+    let onPick: ([String]) -> Void
+    @State private var showPicker = false
+
+    var body: some View {
+        Button {
+            showPicker = true
+        } label: {
+            Label("Aus Kontakten", systemImage: "person.crop.circle.badge.plus")
+        }
+        .sheet(isPresented: $showPicker) {
+            ContactPickerRepresentable(onPick: onPick)
+        }
+    }
+}
+
+private struct ContactPickerRepresentable: UIViewControllerRepresentable {
+    let onPick: ([String]) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    func makeUIViewController(context: Context) -> CNContactPickerViewController {
+        let picker = CNContactPickerViewController()
+        picker.predicateForEnablingContact = NSPredicate(format: "emailAddresses.@count > 0")
+        picker.delegate = context.coordinator
+        return picker
+    }
+
+    func updateUIViewController(_ uiViewController: CNContactPickerViewController, context: Context) {}
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    final class Coordinator: NSObject, CNContactPickerDelegate {
+        let parent: ContactPickerRepresentable
+        init(_ parent: ContactPickerRepresentable) { self.parent = parent }
+
+        func contactPicker(_ picker: CNContactPickerViewController, didSelect contacts: [CNContact]) {
+            let emails = contacts.flatMap { contact in
+                contact.emailAddresses.map { String($0.value) }
+            }
+            parent.onPick(emails)
+            parent.dismiss()
+        }
+
+        func contactPickerDidCancel(_ picker: CNContactPickerViewController) {
+            parent.dismiss()
+        }
+    }
+}
+#endif
