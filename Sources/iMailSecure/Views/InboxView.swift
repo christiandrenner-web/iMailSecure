@@ -38,7 +38,7 @@ struct InboxView: View {
             .navigationTitle(vm.title(for: mailStore))
             .searchable(text: $vm.searchText, prompt: "E-Mails durchsuchen")
             .refreshable {
-                await mailStore.sync(mailStore.selection)
+                await mailStore.refreshCurrentSelection()
             }
             .toolbar {
                 ToolbarItem(placement: .platformTopBarLeading) {
@@ -145,14 +145,18 @@ struct InboxView: View {
                 FolderListView()
             }
         }
-        .task {
+        .task(id: mailStore.selection) {
             if !subscription.isPro {
                 mailStore.fallBackToFreeSelection()
             }
-            if mailStore.selection == nil {
-                await mailStore.syncAll()
+            if SyncScheduleStore.schedule == .onDemand {
+                // On Demand: nur beim ersten Start einmal laden, wenn noch nichts da ist
+                // (leerer Cache + kein Fehler). Danach nur per Pull-to-Refresh.
+                if !mailStore.hasCompletedInitialLoad && mailStore.messages.isEmpty && mailStore.lastSyncError == nil {
+                    await mailStore.refreshCurrentSelection()
+                }
             } else {
-                await mailStore.sync(mailStore.selection)
+                await mailStore.autoSyncIfDue()
             }
         }
         .onChange(of: subscription.isPro) { _, isPro in
@@ -164,7 +168,7 @@ struct InboxView: View {
 
     private var refreshButton: some View {
         Button {
-            Task { await mailStore.sync(mailStore.selection) }
+            Task { await mailStore.refreshCurrentSelection() }
         } label: {
             Image(systemName: "arrow.clockwise")
         }

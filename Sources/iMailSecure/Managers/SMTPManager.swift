@@ -36,6 +36,17 @@ final class SMTPManager {
         #if DEBUG
         logger.debug("Sende Mail via \(account.smtpHost)")
         #endif
+        try await withTimeout(seconds: 45) {
+            try await self._sendEmail(draft: draft, sign: sign, encrypt: encrypt, password: password)
+        }
+    }
+
+    private func _sendEmail(
+        draft: EmailDraft,
+        sign: Bool,
+        encrypt: Bool,
+        password: String
+    ) async throws {
 
         let sender = SwiftMail.EmailAddress(name: account.displayName, address: account.email)
         let to = draft.to.map { SwiftMail.EmailAddress(name: $0.name ?? "", address: $0.address) }

@@ -8,7 +8,11 @@ struct SettingsView: View {
     @State private var showPaywall = false
     @State private var showRevokeAllConfirmation = false
     @AppStorage(AppConstants.UserDefaultsKeys.defaultRequestMDN) private var defaultRequestMDN = false
+    @AppStorage(AppConstants.UserDefaultsKeys.syncSchedule) private var syncScheduleRaw = SyncSchedule.onDemand.rawValue
     @ObservedObject private var remotePolicy = RemoteContentPolicy.shared
+    @State private var fixedHourMorning = 8
+    @State private var fixedHourNoon = 12
+    @State private var fixedHourEvening = 18
 
     private var canAddAccount: Bool {
         #if DEBUG
@@ -138,6 +142,21 @@ struct SettingsView: View {
                 // Nachrichtenoptionen
                 Section("Nachrichtenoptionen") {
                     Toggle("Lesebestätigung standardmäßig anfordern", isOn: $defaultRequestMDN)
+
+                    Picker("Nachrichten automatisch laden", selection: $syncScheduleRaw) {
+                        ForEach(SyncSchedule.allCases) { option in
+                            Text(option.title).tag(option.rawValue)
+                        }
+                    }
+
+                    if syncScheduleRaw == SyncSchedule.fixedTimes.rawValue {
+                        Stepper("Morgens: \(fixedHourMorning):00", value: $fixedHourMorning, in: 0...23)
+                        Stepper("Mittags: \(fixedHourNoon):00", value: $fixedHourNoon, in: 0...23)
+                        Stepper("Abends: \(fixedHourEvening):00", value: $fixedHourEvening, in: 0...23)
+                        Text("Die App prüft zu diesen Uhrzeiten (nur solange sie geöffnet oder im Vordergrund aktiv ist).")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
 
                 #if DEBUG
@@ -176,6 +195,15 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Einstellungen")
+            .onAppear {
+                let hours = SyncScheduleStore.fixedHours
+                fixedHourMorning = hours.indices.contains(0) ? hours[0] : 8
+                fixedHourNoon = hours.indices.contains(1) ? hours[1] : 12
+                fixedHourEvening = hours.indices.contains(2) ? hours[2] : 18
+            }
+            .onChange(of: fixedHourMorning) { _, _ in saveFixedHours() }
+            .onChange(of: fixedHourNoon) { _, _ in saveFixedHours() }
+            .onChange(of: fixedHourEvening) { _, _ in saveFixedHours() }
             .sheet(isPresented: $showAddAccount) {
                 AccountSetupView()
             }
@@ -207,5 +235,9 @@ struct SettingsView: View {
                 Text(account.email).font(.caption).foregroundStyle(.secondary)
             }
         }
+    }
+
+    private func saveFixedHours() {
+        SyncScheduleStore.fixedHours = [fixedHourMorning, fixedHourNoon, fixedHourEvening]
     }
 }

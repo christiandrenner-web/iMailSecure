@@ -40,6 +40,11 @@ enum AppConstants {
         static let accounts             = "imailsecure.accounts"
         static let defaultRequestMDN    = "defaultRequestMDN"
         static let lastSyncDate         = "imailsecure.lastSync"
+        static let syncSchedule         = "imailsecure.syncSchedule"
+        static let syncFixedHours       = "imailsecure.syncFixedHours"
+        static let contactsConsent       = "imailsecure.contactsConsent"
+        static let contactsScope        = "imailsecure.contactsScope"
+        static let contactsAllowed      = "imailsecure.contactsAllowed"
     }
 
     enum Notifications {

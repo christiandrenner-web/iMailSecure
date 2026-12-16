@@ -15,6 +15,7 @@ struct iMailSecureApp: App {
     @State private var isObscured = false
 
     @Environment(\.scenePhase) private var scenePhase
+    @AppStorage(AppConstants.UserDefaultsKeys.syncSchedule) private var syncScheduleRaw = SyncSchedule.onDemand.rawValue
 
     var body: some Scene {
         WindowGroup {
@@ -22,14 +23,26 @@ struct iMailSecureApp: App {
                 .environmentObject(accountStore)
                 .environmentObject(mailStore)
                 .environmentObject(subscription)
-                .onAppear {
+                .task {
                     mailStore.loadAccounts(from: accountStore)
+                    // Kein Auto-Sync beim Start: Standard ist On Demand.
+                    await mailStore.autoSyncIfDue()
                 }
                 // Konto hinzugefügt/entfernt/deaktiviert → Sync-Engines
                 // nachziehen. Ohne das wirkt ein neues Konto erst nach
                 // einem App-Neustart.
                 .onReceive(accountStore.$accounts) { accounts in
                     mailStore.loadAccounts(from: accountStore)
+                }
+                // Optionaler Auto-Sync-Timer (nur wenn in Einstellungen aktiviert).
+                .task(id: syncScheduleRaw) {
+                    let schedule = SyncSchedule(rawValue: syncScheduleRaw) ?? .onDemand
+                    guard schedule != .onDemand else { return }
+                    // Minütlicher Tick: deckt Intervalle und feste Uhrzeiten ab.
+                    while !Task.isCancelled {
+                        try? await Task.sleep(nanoseconds: 60 * 1_000_000_000)
+                        await mailStore.autoSyncIfDue()
+                    }
                 }
                 // Sichtschutz-Overlay
                 .overlay(privacyOverlay)
@@ -39,6 +52,9 @@ struct iMailSecureApp: App {
                 .onChange(of: scenePhase) { _, newPhase in
                     withAnimation(.easeInOut(duration: 0.15)) {
                         isObscured = newPhase != .active
+                    }
+                    if newPhase == .active {
+                        Task { await mailStore.autoSyncIfDue() }
                     }
                 }
         }

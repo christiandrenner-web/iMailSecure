@@ -37,6 +37,9 @@ final class MailStore: ObservableObject {
     /// Zählt laufende Syncs. Ein boolesches Flag würde den Spinner zu früh
     /// ausblenden, wenn z. B. ein Kontowechsel und ein Refresh parallel laufen.
     private var activeSyncs = 0
+    /// Verhindert parallele Sync-Läufe (Timer + Refresh + Auswahl).
+    private var lastSyncCompletedAt: Date?
+    private(set) var hasCompletedInitialLoad = false
 
     /// Lokaler Offline-Cache (Core Data). Optional, damit Unit-Tests isoliert bleiben.
     private let cache: CoreDataService?
@@ -88,6 +91,7 @@ final class MailStore: ObservableObject {
 
     /// Vollständiger Abgleich aller Konten: Ordnerliste + Posteingang.
     func syncAll() async {
+        guard !isSyncing else { return }
         beginSync()
         defer { endSync() }
 
@@ -111,6 +115,7 @@ final class MailStore: ObservableObject {
 
     /// Die aktuelle Auswahl aktualisieren. Ohne Auswahl wird alles geladen.
     func sync(_ selection: MailboxSelection?) async {
+        guard !isSyncing else { return }
         guard let selection else {
             await syncAll()
             return
@@ -152,6 +157,44 @@ final class MailStore: ObservableObject {
     private func endSync() {
         activeSyncs = max(0, activeSyncs - 1)
         isSyncing = activeSyncs > 0
+        if !isSyncing {
+            lastSyncCompletedAt = Date()
+            hasCompletedInitialLoad = true
+        }
+    }
+
+    /// Manueller Refresh (Pull-to-Refresh). Darf auch laufen, wenn Auto-Sync aus ist.
+    func refreshCurrentSelection() async {
+        await sync(selection)
+    }
+
+    /// Optionaler Auto-Sync: nur wenn der Nutzer ein Intervall/Uhrzeit gewählt hat.
+    func autoSyncIfDue() async {
+        let schedule = SyncScheduleStore.schedule
+        guard schedule != .onDemand else { return }
+        guard !isSyncing else { return }
+
+        let now = Date()
+        switch schedule {
+        case .onDemand:
+            return
+        case .every10Minutes, .everyHour, .every6Hours:
+            guard let interval = schedule.intervalSeconds else { return }
+            if let last = lastSyncCompletedAt, now.timeIntervalSince(last) < interval {
+                return
+            }
+            await syncAll()
+        case .fixedTimes:
+            // Einmal pro fester Stunde: nur triggern, wenn die aktuelle Minute im Fenster liegt
+            // und seit der letzten Ausführung nicht schon in derselben Stunde gesynct wurde.
+            let cal = Calendar.current
+            let hour = cal.component(.hour, from: now)
+            guard SyncScheduleStore.fixedHours.contains(hour) else { return }
+            if let last = lastSyncCompletedAt, cal.isDate(last, equalTo: now, toGranularity: .hour) {
+                return
+            }
+            await syncAll()
+        }
     }
 
     /// Ordner auswählen und im Hintergrund laden.

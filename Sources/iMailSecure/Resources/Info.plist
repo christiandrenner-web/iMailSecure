@@ -83,6 +83,9 @@
   <key>NSFaceIDUsageDescription</key>
   <string>iMail Secure kann Face ID verwenden, um deine E-Mails zu schützen.</string>
 
+  <key>NSContactsUsageDescription</key>
+  <string>iMail Secure darf deine Kontakte nur nach deiner Zustimmung durchsuchen, um E-Mail-Adressen beim Schreiben vorzuschlagen. Kontakte werden nicht übertragen.</string>
+
   <!-- Kontakte – Berechtigung erst aktivieren wenn Autovervollständigung implementiert ist -->
   <!-- <key>NSContactsUsageDescription</key>
   <string>iMail Secure kann deine Kontakte nutzen, um E-Mail-Adressen beim Schreiben vorzuschlagen. Deine Kontakte werden niemals an Dritte übermittelt.</string> -->

@@ -95,7 +95,7 @@ final class MailSyncEngine {
     func sync(folderNamed name: String) async {
         do {
             let converted = try await withServer { server in
-                try await fetchMessages(from: server, folder: name)
+                try await self.fetchMessages(from: server, folder: name)
             }
             await MainActor.run {
                 mailStore?.merge(incoming: converted)
@@ -130,7 +130,7 @@ final class MailSyncEngine {
 
         let folders = try await withServer { server -> [MailFolder] in
             try await server.createMailbox(serverName)
-            return try await listFolders(from: server)
+            return try await self.listFolders(from: server)
         }
 
         await MainActor.run {
@@ -169,7 +169,7 @@ final class MailSyncEngine {
 
         let folders = try await withServer { server -> [MailFolder] in
             try await server.renameMailbox(folder.name, to: newName)
-            return try await listFolders(from: server)
+            return try await self.listFolders(from: server)
         }
 
         await MainActor.run {
@@ -183,7 +183,7 @@ final class MailSyncEngine {
     func deleteFolder(_ folder: MailFolder) async throws {
         let folders = try await withServer { server -> [MailFolder] in
             try await server.deleteMailbox(folder.name)
-            return try await listFolders(from: server)
+            return try await self.listFolders(from: server)
         }
 
         await MainActor.run {
@@ -306,7 +306,24 @@ final class MailSyncEngine {
 
     /// Eine Verbindung pro Operation. Konto-Passwort, TLS-Pinning und
     /// Abmelden liegen an genau einer Stelle — kein Pfad kann sie vergessen.
-    private func withServer<T>(_ operation: (IMAPServer) async throws -> T) async throws -> T {
+    private func withServer<T>(_ operation: @escaping (IMAPServer) async throws -> T) async throws -> T {
+        try await withThrowingTaskGroup(of: T.self) { group in
+            group.addTask {
+                try await self._withServer(operation)
+            }
+            group.addTask {
+                try await Task.sleep(nanoseconds: 45 * 1_000_000_000)
+                throw AsyncTimeoutError.timedOut(seconds: 45)
+            }
+            guard let result = try await group.next() else {
+                throw AsyncTimeoutError.timedOut(seconds: 45)
+            }
+            group.cancelAll()
+            return result
+        }
+    }
+
+    private func _withServer<T>(_ operation: @escaping (IMAPServer) async throws -> T) async throws -> T {
         guard let password = account.password else {
             throw MailSyncError.missingPassword
         }
@@ -365,7 +382,7 @@ final class MailSyncEngine {
 
     private func fetchFolders() async throws -> [MailFolder] {
         try await withServer { server in
-            try await listFolders(from: server)
+            try await self.listFolders(from: server)
         }
     }
 
