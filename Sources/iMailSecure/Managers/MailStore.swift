@@ -434,6 +434,47 @@ final class MailStore: ObservableObject {
         }
     }
 
+    func markAsUnread(_ message: EmailMessage) {
+        if let idx = messages.firstIndex(where: { $0.listID == message.listID }) {
+            messages[idx].isRead = false
+            let updated = messages[idx]
+            cache?.upsert(messages: [updated], for: updated.accountID, folder: updated.folder)
+        }
+    }
+
+    func markAsRead(_ messagesToMark: [EmailMessage]) {
+        for message in messagesToMark { markAsRead(message) }
+    }
+
+    func markAsUnread(_ messagesToMark: [EmailMessage]) {
+        for message in messagesToMark { markAsUnread(message) }
+    }
+
+    func delete(_ messagesToDelete: [EmailMessage]) {
+        for message in messagesToDelete { delete(message) }
+    }
+
+    /// Verschiebt eine Nachricht lokal und auf dem Server in einen Zielordner.
+    func move(_ message: EmailMessage, to target: MailFolder) {
+        let source = message.folder
+        guard source != target.name else { return }
+
+        if let idx = messages.firstIndex(where: { $0.listID == message.listID }) {
+            messages[idx].folder = target.name
+            let moved = messages[idx]
+            cache?.removeMessage(accountID: moved.accountID, folder: source, messageID: moved.id)
+            cache?.upsert(messages: [moved], for: moved.accountID, folder: moved.folder)
+        }
+
+        if message.uid > 0, let engine = syncEngines[message.accountID] {
+            Task { await engine.move(message, to: target.name) }
+        }
+    }
+
+    func move(_ messagesToMove: [EmailMessage], to target: MailFolder) {
+        for message in messagesToMove { move(message, to: target) }
+    }
+
     // Lokal in den Papierkorb verschieben + auf dem Server dorthin bewegen.
     func delete(_ message: EmailMessage) {
         // Entwürfe im lokalen Postausgang werden nur lokal entfernt.

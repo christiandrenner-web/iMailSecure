@@ -7,95 +7,151 @@ struct InboxView: View {
     @EnvironmentObject var subscription: SubscriptionManager
     @StateObject private var vm = InboxViewModel()
     @State private var showFolders = false
+    @State private var isSelecting = false
+    @State private var selectedIDs: Set<String> = []
+    @State private var forwardCompose: ForwardCompose?
 
     var body: some View {
         NavigationStack {
-            List {
-                let displayed = vm.filteredMessages(from: mailStore)
-                ForEach(displayed.indices, id: \.self) { index in
-                    let message = displayed[index]
-                    NavigationLink {
-                        MessageDetailView(messages: displayed, currentIndex: index)
-                    } label: {
-                        MessageRowView(message: message)
-                    }
-                    .swipeActions(edge: .leading) {
-                        Button {
-                            mailStore.markAsRead(message)
-                        } label: {
-                            Label("Gelesen", systemImage: "envelope.open")
-                        }
-                        .tint(.blue)
-                    }
-                    .swipeActions(edge: .trailing) {
-                        Button(role: .destructive) {
-                            mailStore.delete(message)
-                        } label: {
-                            Label("Löschen", systemImage: "trash")
-                        }
-                    }
+            let displayed = vm.filteredMessages(from: mailStore)
+            List(selection: $selectedIDs) {
+                ForEach(displayed, id: \.listID) { message in
+                    row(for: message, in: displayed)
+                        .tag(message.listID)
                 }
             }
             .listStyle(.plain)
-            .navigationTitle(vm.title(for: mailStore))
+            .environment(\.editMode, .constant(isSelecting ? .active : .inactive))
+            .navigationTitle(isSelecting ? selectionTitle : vm.title(for: mailStore))
             .searchable(text: $vm.searchText, prompt: "E-Mails durchsuchen")
             .refreshable {
                 await mailStore.refreshCurrentSelection()
             }
             .toolbar {
                 ToolbarItem(placement: .platformTopBarLeading) {
-                    Button {
-                        showFolders = true
-                    } label: {
-                        Label("Ordner", systemImage: "folder")
+                    if isSelecting {
+                        Button(selectedIDs.count == displayed.count && !displayed.isEmpty ? "Keine" : "Alle") {
+                            if selectedIDs.count == displayed.count {
+                                selectedIDs.removeAll()
+                            } else {
+                                selectedIDs = Set(displayed.map(\.listID))
+                            }
+                        }
+                        .accessibilityIdentifier("inbox.selectAll")
+                    } else {
+                        Button {
+                            showFolders = true
+                        } label: {
+                            Label("Ordner", systemImage: "folder")
+                        }
+                        .accessibilityIdentifier("inbox.folders")
                     }
-                    .accessibilityIdentifier("inbox.folders")
                 }
                 ToolbarItem(placement: .principal) {
-                    Menu {
-                        Button {
-                            mailStore.selection = .unifiedInbox
-                        } label: {
-                            Label("Gemeinsamer Posteingang", systemImage: "tray.2.fill")
-                        }
-                        if !accountStore.accounts.isEmpty {
-                            Divider()
-                            ForEach(accountStore.accounts) { account in
+                    if !isSelecting {
+                        Menu {
+                            Button {
+                                mailStore.selection = .unifiedInbox
+                            } label: {
+                                Label("Gemeinsamer Posteingang", systemImage: "tray.2.fill")
+                            }
+                            if !accountStore.accounts.isEmpty {
+                                Divider()
+                                ForEach(accountStore.accounts) { account in
+                                    Button {
+                                        mailStore.selectInbox(for: account.id)
+                                    } label: {
+                                        Label("Posteingang: \(account.email)", systemImage: "tray.fill")
+                                    }
+                                }
+                                Divider()
                                 Button {
-                                    mailStore.selectInbox(for: account.id)
+                                    mailStore.selection = .unifiedFolder(.sent)
                                 } label: {
-                                    Label("Posteingang: \(account.email)", systemImage: "tray.fill")
+                                    Label("Alle Gesendet", systemImage: "paperplane.fill")
+                                }
+                                Button {
+                                    mailStore.selection = .unifiedFolder(.drafts)
+                                } label: {
+                                    Label("Alle Entwürfe", systemImage: "doc.text.fill")
+                                }
+                                Button {
+                                    mailStore.selectOutbox()
+                                } label: {
+                                    Label("Postausgang (alle)", systemImage: "tray.and.arrow.up.fill")
                                 }
                             }
-                            Divider()
-                            Button {
-                                mailStore.selection = .unifiedFolder(.sent)
-                            } label: {
-                                Label("Alle Gesendet", systemImage: "paperplane.fill")
-                            }
-                            Button {
-                                mailStore.selection = .unifiedFolder(.drafts)
-                            } label: {
-                                Label("Alle Entwürfe", systemImage: "doc.text.fill")
-                            }
-                            Button {
-                                mailStore.selectOutbox()
-                            } label: {
-                                Label("Postausgang (alle)", systemImage: "tray.and.arrow.up.fill")
+                        } label: {
+                            HStack(spacing: 4) {
+                                Text(vm.title(for: mailStore))
+                                    .font(.subheadline.weight(.semibold))
+                                Image(systemName: "chevron.down")
+                                    .font(.caption2)
                             }
                         }
-                    } label: {
-                        HStack(spacing: 4) {
-                            Text(vm.title(for: mailStore))
-                                .font(.subheadline.weight(.semibold))
-                            Image(systemName: "chevron.down")
-                                .font(.caption2)
-                        }
+                        .accessibilityIdentifier("inbox.selection")
                     }
-                    .accessibilityIdentifier("inbox.selection")
                 }
-                ToolbarItem(placement: .platformTopBarTrailing) {
-                    refreshButton
+                ToolbarItemGroup(placement: .platformTopBarTrailing) {
+                    if isSelecting {
+                        Button("Fertig") { endSelection() }
+                            .fontWeight(.semibold)
+                    } else {
+                        Button {
+                            isSelecting = true
+                        } label: {
+                            Label("Auswählen", systemImage: "checkmark.circle")
+                        }
+                        .disabled(displayed.isEmpty)
+                        .accessibilityIdentifier("inbox.select")
+                        refreshButton
+                    }
+                }
+                ToolbarItemGroup(placement: .bottomBar) {
+                    if isSelecting {
+                        let selected = selectedMessages(from: displayed)
+                        Button {
+                            mailStore.markAsRead(selected)
+                        } label: {
+                            Label("Gelesen", systemImage: "envelope.open")
+                        }
+                        .disabled(selected.isEmpty)
+
+                        Button {
+                            mailStore.markAsUnread(selected)
+                        } label: {
+                            Label("Ungelesen", systemImage: "envelope.badge")
+                        }
+                        .disabled(selected.isEmpty)
+
+                        Spacer()
+
+                        Menu {
+                            moveMenu(for: selected)
+                        } label: {
+                            Label("Verschieben", systemImage: "folder")
+                        }
+                        .disabled(selected.isEmpty)
+
+                        Spacer()
+
+                        Button {
+                            prepareForward(selected: selected)
+                        } label: {
+                            Label("Weiterleiten", systemImage: "arrowshape.turn.up.right")
+                        }
+                        .disabled(selected.count != 1)
+
+                        Spacer()
+
+                        Button(role: .destructive) {
+                            mailStore.delete(selected)
+                            endSelection()
+                        } label: {
+                            Label("Löschen", systemImage: "trash")
+                        }
+                        .disabled(selected.isEmpty)
+                    }
                 }
             }
             .overlay {
@@ -146,6 +202,12 @@ struct InboxView: View {
             .sheet(isPresented: $showFolders) {
                 FolderListView()
             }
+            .sheet(item: $forwardCompose) { item in
+                ComposeView(viewModel: item.makeViewModel())
+            }
+        }
+        .onChange(of: mailStore.selection) { _, _ in
+            endSelection()
         }
         .task(id: mailStore.selection) {
             if !subscription.isPro {
@@ -191,5 +253,98 @@ struct InboxView: View {
                       )
             )
         )
+    }
+
+    @ViewBuilder
+    private func row(for message: EmailMessage, in displayed: [EmailMessage]) -> some View {
+        if isSelecting {
+            MessageRowView(message: message)
+                .contentShape(Rectangle())
+        } else {
+            NavigationLink {
+                MessageDetailView(messages: displayed, currentIndex: displayed.firstIndex(where: { $0.listID == message.listID }) ?? 0)
+            } label: {
+                MessageRowView(message: message)
+            }
+            .swipeActions(edge: .leading) {
+                Button {
+                    mailStore.markAsRead(message)
+                } label: {
+                    Label("Gelesen", systemImage: "envelope.open")
+                }
+                .tint(.blue)
+            }
+            .swipeActions(edge: .trailing) {
+                Button(role: .destructive) {
+                    mailStore.delete(message)
+                } label: {
+                    Label("Löschen", systemImage: "trash")
+                }
+            }
+        }
+    }
+
+    private var selectionTitle: String {
+        if selectedIDs.isEmpty {
+            return String(localized: "inbox.selection.title", defaultValue: "Auswählen")
+        }
+        return String(format: String(localized: "inbox.selection.count", defaultValue: "%lld ausgewählt"), Int64(selectedIDs.count))
+    }
+
+    private func selectedMessages(from displayed: [EmailMessage]) -> [EmailMessage] {
+        displayed.filter { selectedIDs.contains($0.listID) }
+    }
+
+    private func endSelection() {
+        isSelecting = false
+        selectedIDs.removeAll()
+    }
+
+    private func prepareForward(selected: [EmailMessage]) {
+        guard let message = selected.first else { return }
+        let account = accountStore.accounts.first(where: { $0.id == message.accountID }) ?? accountStore.accounts.first
+        guard let account else { return }
+        let vm = ComposeViewModel(account: account)
+        vm.prepareForward(to: message)
+        forwardCompose = ForwardCompose(account: account, draft: vm.draft)
+        endSelection()
+    }
+
+    @ViewBuilder
+    private func moveMenu(for selected: [EmailMessage]) -> some View {
+        let accountIDs = Set(selected.map(\.accountID))
+        if selected.isEmpty {
+            Text("Keine Nachricht ausgewählt")
+        } else if accountIDs.count != 1, let accountID = accountIDs.first {
+            // Mehrere Konten: nur gemeinsam sichere Ziele anbieten (kein Server-Verschieben).
+            Text("Nur Nachrichten desselben Kontos gemeinsam verschieben")
+        } else if let accountID = selected.first?.accountID {
+            let folders = mailStore.folders(for: accountID)
+            if folders.isEmpty {
+                Text("Keine Ordner geladen")
+            } else {
+                ForEach(folders) { folder in
+                    Button {
+                        mailStore.move(selected, to: folder)
+                        endSelection()
+                    } label: {
+                        Label(folder.displayName, systemImage: "folder")
+                    }
+                }
+            }
+        }
+    }
+}
+
+private struct ForwardCompose: Identifiable {
+    let id = UUID()
+    let account: EmailAccount
+    let draft: EmailDraft
+
+    @MainActor
+    func makeViewModel() -> ComposeViewModel {
+        let vm = ComposeViewModel(account: account)
+        vm.draft = draft
+        return vm
     }
 }

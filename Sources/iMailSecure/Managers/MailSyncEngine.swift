@@ -201,6 +201,21 @@ final class MailSyncEngine {
 
     // MARK: – Löschen / Verschieben
 
+    /// Verschiebt eine Nachricht in einen Zielordner (IMAP MOVE).
+    func move(_ message: EmailMessage, to targetFolder: String) async {
+        guard message.uid > 0, targetFolder != message.folder else { return }
+        do {
+            try await withServer { server in
+                try await server.selectMailbox(message.folder)
+                let uid = UID(message.uid)
+                try await server.move(message: uid, to: targetFolder)
+            }
+            await MainActor.run { mailStore?.lastSyncError = nil }
+        } catch {
+            await report(error)
+        }
+    }
+
     /// Verschiebt eine Nachricht in den Papierkorb des Kontos. Kennt die App
     /// den Papierkorb (noch) nicht, wird wie bisher endgültig gelöscht.
     func moveToTrash(_ message: EmailMessage, trashFolder: String?) async {
