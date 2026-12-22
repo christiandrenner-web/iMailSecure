@@ -20,7 +20,7 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
     INFOPLIST_FILE: Sources/iMailSecure/Resources/Info.plist
     CODE_SIGN_ENTITLEMENTS: Sources/iMailSecure/Resources/iMailSecure.entitlements
-    DEVELOPMENT_TEAM: ""   # ← Deine Team-ID eintragen
+    DEVELOPMENT_TEAM: 849UUTA55W
     ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
     ENABLE_PREVIEWS: YES
@@ -113,7 +113,6 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SUPPORTS_MACCATALYST: NO
         LS_MINIMUM_SYSTEM_VERSION: "15.0"
-        DEVELOPMENT_TEAM: 849UUTA55W
 
   # MARK: - iOS Tests
   iMailSecureTests:
