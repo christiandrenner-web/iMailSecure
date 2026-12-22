@@ -120,16 +120,6 @@ struct InboxView: View {
                         }
                         .disabled(selected.isEmpty)
 
-                        Button {
-                            let allRead = !selected.isEmpty && selected.allSatisfy(\.isRead)
-                            if allRead { mailStore.markAsUnread(selected) } else { mailStore.markAsRead(selected) }
-                        } label: {
-                            Label("Gelesen", systemImage: "envelope.open")
-                        }
-                        .disabled(selected.isEmpty)
-
-                        Spacer()
-
                         Menu {
                             moveMenu(for: selected)
                         } label: {
@@ -137,34 +127,43 @@ struct InboxView: View {
                         }
                         .disabled(selected.isEmpty)
 
-                        if role == .trash {
-                            Spacer()
-                            Button {
-                                restore(selected)
-                            } label: {
-                                Label("Wiederherstellen", systemImage: "arrow.uturn.backward")
-                            }
-                            .disabled(selected.isEmpty)
-                        }
-
-                        if canResend(role: role) {
-                            Spacer()
-                            Button {
-                                resend(selected: selected)
-                            } label: {
-                                Label(resendLabel(for: role), systemImage: "paperplane")
-                            }
-                            .disabled(selected.count != 1)
-                        }
-
                         Spacer()
 
-                        Button {
-                            prepareForward(selected: selected)
+                        Menu {
+                            Button {
+                                let allRead = !selected.isEmpty && selected.allSatisfy(\.isRead)
+                                if allRead { mailStore.markAsUnread(selected) } else { mailStore.markAsRead(selected) }
+                            } label: {
+                                Label("Gelesen/Ungelesen", systemImage: "envelope.badge")
+                            }
+
+                            Button {
+                                prepareForward(selected: selected)
+                            } label: {
+                                Label("Weiterleiten", systemImage: "arrowshape.turn.up.right")
+                            }
+                            .disabled(selected.count != 1)
+
+                            if role == .trash {
+                                Button {
+                                    restore(selected)
+                                } label: {
+                                    Label("Wiederherstellen", systemImage: "arrow.uturn.backward")
+                                }
+                            }
+
+                            if canResend(role: role) {
+                                Button {
+                                    resend(selected: selected)
+                                } label: {
+                                    Label(resendLabel(for: role), systemImage: "paperplane")
+                                }
+                                .disabled(selected.count != 1)
+                            }
                         } label: {
-                            Label("Weiterleiten", systemImage: "arrowshape.turn.up.right")
+                            Label("Mehr", systemImage: "ellipsis.circle")
                         }
-                        .disabled(selected.count != 1)
+                        .disabled(selected.isEmpty)
 
                         Spacer()
 
@@ -296,17 +295,69 @@ struct InboxView: View {
             }
             .swipeActions(edge: .leading) {
                 Button {
-                    mailStore.markAsRead(message)
+                    if message.isRead { mailStore.markAsUnread(message) } else { mailStore.markAsRead(message) }
                 } label: {
-                    Label("Gelesen", systemImage: "envelope.open")
+                    Label(message.isRead ? "Ungelesen" : "Gelesen",
+                          systemImage: message.isRead ? "envelope.badge" : "envelope.open")
                 }
                 .tint(.blue)
             }
             .swipeActions(edge: .trailing) {
                 Button(role: .destructive) {
-                    mailStore.delete(message)
+                    if currentRole == .trash { mailStore.permanentlyDelete(message) } else { mailStore.delete(message) }
                 } label: {
-                    Label("Löschen", systemImage: "trash")
+                    Label(currentRole == .trash ? "Endgültig löschen" : "Löschen", systemImage: "trash")
+                }
+            }
+            .contextMenu {
+                Button {
+                    mailStore.toggleFlag(message)
+                } label: {
+                    Label(message.isFlagged ? "Markierung entfernen" : "Markieren",
+                          systemImage: message.isFlagged ? "flag.slash" : "flag")
+                }
+
+                Button {
+                    if message.isRead { mailStore.markAsUnread(message) } else { mailStore.markAsRead(message) }
+                } label: {
+                    Label(message.isRead ? "Als ungelesen" : "Als gelesen",
+                          systemImage: message.isRead ? "envelope.badge" : "envelope.open")
+                }
+
+                Menu {
+                    moveMenu(for: [message])
+                } label: {
+                    Label("Verschieben", systemImage: "folder")
+                }
+
+                Button {
+                    prepareForward(selected: [message])
+                } label: {
+                    Label("Weiterleiten", systemImage: "arrowshape.turn.up.right")
+                }
+
+                if currentRole == .trash {
+                    Button {
+                        mailStore.restoreFromTrash(message)
+                    } label: {
+                        Label("Wiederherstellen", systemImage: "arrow.uturn.backward")
+                    }
+                }
+
+                if canResend(role: currentRole) {
+                    Button {
+                        resend(selected: [message])
+                    } label: {
+                        Label(resendLabel(for: currentRole), systemImage: "paperplane")
+                    }
+                }
+
+                Divider()
+
+                Button(role: .destructive) {
+                    if currentRole == .trash { mailStore.permanentlyDelete(message) } else { mailStore.delete(message) }
+                } label: {
+                    Label(currentRole == .trash ? "Endgültig löschen" : "Löschen", systemImage: "trash")
                 }
             }
         }
