@@ -10,9 +10,11 @@
 		01FA32044E768F9BB13ECA74 /* InboxViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72B045697D23DA5F18ACAFB5 /* InboxViewModel.swift */; };
 		0836FA5EC4EFAA086B215828 /* PGPKeyLookupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DD5A025FC0841F9555912AA /* PGPKeyLookupView.swift */; };
 		0838DD42E94B1F7E1B11F412 /* ComposeViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21696189A4A7D084F74BA21B /* ComposeViewModelTests.swift */; };
+		0B4FDE1D67115A5E5218522E /* WidgetSharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C7A95CE1015759F9BE63DE2 /* WidgetSharedStore.swift */; };
 		0F6EE93F8E48BADAE8CFB370 /* PGPKeysView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F238B9B77F19A452C4346B92 /* PGPKeysView.swift */; };
 		1172A0CF146231B19BB6D598 /* SubscriptionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F81FF05774F3EF5303F3CF1D /* SubscriptionManager.swift */; };
 		11BAFE1E6EC5ED0CA37C6811 /* CertificatePinner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C60797FFDD38E1B555EAAF3 /* CertificatePinner.swift */; };
+		1405A070618CF9DDA2666182 /* iMailSecureWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08C01381F90DA48D62CFE601 /* iMailSecureWidgetBundle.swift */; };
 		1499F704DB78CFFBA08F407A /* PGPMIMEBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F29807904543A4D215DB437 /* PGPMIMEBuilder.swift */; };
 		1A1C05F82C5AEF3F334E342D /* PGP.swift in Sources */ = {isa = PBXBuildFile; fileRef = 818CFC2C8ED62D2844AEFFB1 /* PGP.swift */; };
 		1AB31820DA09689B66E39EEA /* StoreKitPurchaseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24E712E0761C87D2810B5CB2 /* StoreKitPurchaseTests.swift */; };
@@ -32,10 +34,12 @@
 		2AF7D1B93712181D2308773D /* iMailSecureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2737E211A07A5B863E029C72 /* iMailSecureTests.swift */; };
 		2E2801DDF503EC06440ACDC4 /* PGPPrivateKeyStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 821CFDCF6534D1B6734C0986 /* PGPPrivateKeyStoreTests.swift */; };
 		2E7B03FAF62DA1E1CBC4E8AC /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84F86CC2892ADFB9513C8569 /* WelcomeView.swift */; };
+		2ECC8DF01FA4330454652FB6 /* WidgetSharedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BEF67A30BB89C09B45FE6AF /* WidgetSharedTests.swift */; };
 		2F0BF190B26461B6E8AD98C8 /* MessageDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15B87712EA352DB0ED3EB5C3 /* MessageDetailView.swift */; };
 		316DEFED98213B4C79420DA4 /* PGPSignature.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAC2545D560E62C155827C53 /* PGPSignature.swift */; };
 		33A3C802FF84B83EE0E0718A /* iMailSecure.xcdatamodeld in Sources */ = {isa = PBXBuildFile; fileRef = 5B32C82217E33A4037515DAA /* iMailSecure.xcdatamodeld */; };
 		34458E94A57BFC2E95447425 /* iMailSecureApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1583A351BCB421AE4464909B /* iMailSecureApp.swift */; };
+		35423245593469A8EBC722F4 /* MailStatusWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 036A829B0ACE8B121C1B3160 /* MailStatusWidget.swift */; };
 		38D1E2C01C29378E43951706 /* WKDLookup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63CAA01853408BABE0801055 /* WKDLookup.swift */; };
 		3981C53998E226C06C9FFBF1 /* EmailHeaderBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AC7759BCC272D7FF8CBB49C /* EmailHeaderBuilder.swift */; };
 		398E73934A2F9111EDC03DC0 /* ConnectionSecurity+SwiftMail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91B602B1327FBA11F7DFC6E5 /* ConnectionSecurity+SwiftMail.swift */; };
@@ -43,6 +47,8 @@
 		3ACCBE04A7017747CA361EFF /* EmailHeaderBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AC7759BCC272D7FF8CBB49C /* EmailHeaderBuilder.swift */; };
 		3B6A9BA4C341E0B5657A67F8 /* PGPDecryptorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 388CFB9610A465E12D975AB4 /* PGPDecryptorTests.swift */; };
 		3B72ECB1DADD08788692C906 /* MessageRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A72766BB8E3A9F80A242AFE /* MessageRowView.swift */; };
+		3BD9C57E4200561A5ABEA6AC /* ToggleMailSyncIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = B466ACD973D65C1C1CE0D30D /* ToggleMailSyncIntent.swift */; };
+		3BE09BD2C6B4E8E33A19FB9A /* WidgetSharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C7A95CE1015759F9BE63DE2 /* WidgetSharedStore.swift */; };
 		3C85F2A937FD41920069431B /* KeychainManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9C6D6909E13736F5FE7F8DB /* KeychainManager.swift */; };
 		3CC71AD338EFBDB8E02D1DD1 /* MDNProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFCCF27DAA6FF3ED6F1E8D2E /* MDNProcessor.swift */; };
 		3E7EFEF5B8FDEAB168684219 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 4F517F44E4D9D3ADDD01F1C0 /* InfoPlist.xcstrings */; };
@@ -62,6 +68,7 @@
 		5B03D642CAD17D4889FF1AA8 /* ComposeViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21696189A4A7D084F74BA21B /* ComposeViewModelTests.swift */; };
 		5B578E1537B4ADC22C582ADE /* StoreKitPurchaseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24E712E0761C87D2810B5CB2 /* StoreKitPurchaseTests.swift */; };
 		5C105522C1C8E1EF7F008598 /* WKDRealWorldTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF376CB161FDC171381FAFA0 /* WKDRealWorldTests.swift */; };
+		5D29CC19AC96DDF356CB88AC /* WidgetSharedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BEF67A30BB89C09B45FE6AF /* WidgetSharedTests.swift */; };
 		614A95A881B9B6681BDEB038 /* EntitlementTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3655C391CFBB75E34F56AF5 /* EntitlementTests.swift */; };
 		63B9220BA429A3AF638CCCAC /* FolderListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 702086401268B9640AABB7C0 /* FolderListView.swift */; };
 		653FE6FC6A57ADFE251632CB /* PGPPrivateKeysView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98C52BAFAB1F465782D68EA3 /* PGPPrivateKeysView.swift */; };
@@ -125,6 +132,7 @@
 		B4A07C9362C7F1707E030CB6 /* ComposeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3AF1FFCDBA40290F9D5EACF /* ComposeView.swift */; };
 		B6F592D651EC9049095AD73C /* AccountStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E59455C08B21A9F5B16AAC6F /* AccountStore.swift */; };
 		B81D4A469EDFEECC9A527AEC /* AccountSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33C2084D4F653F0F44CA89A4 /* AccountSetupView.swift */; };
+		B91FDCFF43CBCB67DD12327B /* iMailSecureWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 73E6D6106D443E827CAD0851 /* iMailSecureWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		B984B9F6E36ADB460175924F /* PlatformSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92D058F4461975775D562BF9 /* PlatformSupport.swift */; };
 		BB86A65C98734A109F87E54C /* ComposeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6BF84D1CC2BA7EDB4B316ED /* ComposeViewModel.swift */; };
 		BE3E4FFD1DC85BD795CB5426 /* Entitlement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1508D947DE916485023FFD7F /* Entitlement.swift */; };
@@ -165,6 +173,7 @@
 		ECBD838FDCB50848F4C0F16E /* CoreDataService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7780183F8EAB78F0571A376 /* CoreDataService.swift */; };
 		ED1E95EE3903E3BD59B9A9A1 /* RFC2822Formatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1741708D1D81CE758C43D358 /* RFC2822Formatter.swift */; };
 		ED9C69DCAD661614A1DC1D0B /* MessageRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A72766BB8E3A9F80A242AFE /* MessageRowView.swift */; };
+		EE11A2D745F451B31CB3D55D /* WidgetSharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C7A95CE1015759F9BE63DE2 /* WidgetSharedStore.swift */; };
 		EE28913E38A7E514EC01EB77 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D00E34566BA61E1261B4A62 /* MainTabView.swift */; };
 		EEB1962A132FCA50BE1B4A9B /* SMTPManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5CD97B1BD76C748321FB7A5 /* SMTPManager.swift */; };
 		EF4637B322F279185E4186F7 /* PGPExternalFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38A48C8025079EB3ACC46A95 /* PGPExternalFixtures.swift */; };
@@ -194,6 +203,13 @@
 			remoteGlobalIDString = DA03BCA0FFFA65F0CB373457;
 			remoteInfo = iMailSecure;
 		};
+		C024501F4311DABE39E99E33 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BFAB5DEC8EF30D430AD37A87 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F9B8D92BD01687003AF4F2CF;
+			remoteInfo = iMailSecureWidget;
+		};
 		E9E755C749A695A22148003D /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = BFAB5DEC8EF30D430AD37A87 /* Project object */;
@@ -203,9 +219,26 @@
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		008059237293512A0312D41B /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				B91FDCFF43CBCB67DD12327B /* iMailSecureWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		027201199E05689DC5B68B0B /* HTMLSanitizerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTMLSanitizerTests.swift; sourceTree = "<group>"; };
+		036A829B0ACE8B121C1B3160 /* MailStatusWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MailStatusWidget.swift; sourceTree = "<group>"; };
 		04F65783E2BD9E9CB8ED4267 /* FolderManagementUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderManagementUITests.swift; sourceTree = "<group>"; };
+		06AD55FA3011C86D67197084 /* iMailSecureWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = iMailSecureWidget.entitlements; sourceTree = "<group>"; };
+		08C01381F90DA48D62CFE601 /* iMailSecureWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iMailSecureWidgetBundle.swift; sourceTree = "<group>"; };
 		0E29782D4F7CBC5425CE06B7 /* MDNBannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MDNBannerView.swift; sourceTree = "<group>"; };
 		1508D947DE916485023FFD7F /* Entitlement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Entitlement.swift; sourceTree = "<group>"; };
 		1583A351BCB421AE4464909B /* iMailSecureApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iMailSecureApp.swift; sourceTree = "<group>"; };
@@ -238,16 +271,19 @@
 		4F517F44E4D9D3ADDD01F1C0 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		541F842A718B15E14498828A /* MailFolderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MailFolderTests.swift; sourceTree = "<group>"; };
 		58C5249BE4D91B58F7D61840 /* EmailDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmailDraft.swift; sourceTree = "<group>"; };
+		5C7A95CE1015759F9BE63DE2 /* WidgetSharedStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSharedStore.swift; sourceTree = "<group>"; };
 		6066512CFDB655E90DB6BC53 /* AsyncTimeout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AsyncTimeout.swift; sourceTree = "<group>"; };
 		629CA0BEA49CEAEBD008C3B0 /* iMailSecureUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = iMailSecureUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		63CAA01853408BABE0801055 /* WKDLookup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WKDLookup.swift; sourceTree = "<group>"; };
 		68421DC7E19C712CDF9D6CC4 /* MailStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MailStore.swift; sourceTree = "<group>"; };
+		6BEF67A30BB89C09B45FE6AF /* WidgetSharedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSharedTests.swift; sourceTree = "<group>"; };
 		6D6428019D621DEA41C945C8 /* PGPExternalMessageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PGPExternalMessageTests.swift; sourceTree = "<group>"; };
 		6DD3C204C3E895F322218EE0 /* PGPPrivateKeyStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PGPPrivateKeyStore.swift; sourceTree = "<group>"; };
 		6F29807904543A4D215DB437 /* PGPMIMEBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PGPMIMEBuilder.swift; sourceTree = "<group>"; };
 		702086401268B9640AABB7C0 /* FolderListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderListView.swift; sourceTree = "<group>"; };
 		72B045697D23DA5F18ACAFB5 /* InboxViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxViewModel.swift; sourceTree = "<group>"; };
 		72E698286EB31D572E39F34C /* RemoteContentPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteContentPolicyTests.swift; sourceTree = "<group>"; };
+		73E6D6106D443E827CAD0851 /* iMailSecureWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = iMailSecureWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		77BD4E29DA6C11A5FEEE42A8 /* AutocryptHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutocryptHeader.swift; sourceTree = "<group>"; };
 		782116F2E602310EE45BEC63 /* PGPKeyStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PGPKeyStore.swift; sourceTree = "<group>"; };
 		7E67BF3EA4EABA3614B71902 /* HTMLMessageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTMLMessageView.swift; sourceTree = "<group>"; };
@@ -271,7 +307,9 @@
 		A0CFFDBEEC66EBAEE9AB5069 /* EmailAccount.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmailAccount.swift; sourceTree = "<group>"; };
 		A4ACF871D9B462B0749E186A /* PGPFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PGPFixtures.swift; sourceTree = "<group>"; };
 		A626DC2C210173F1C0A30210 /* UITestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestSupport.swift; sourceTree = "<group>"; };
+		A734DF330C6671BBF1E4E37D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		A7780183F8EAB78F0571A376 /* CoreDataService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreDataService.swift; sourceTree = "<group>"; };
+		B466ACD973D65C1C1CE0D30D /* ToggleMailSyncIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToggleMailSyncIntent.swift; sourceTree = "<group>"; };
 		B5CD97B1BD76C748321FB7A5 /* SMTPManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SMTPManager.swift; sourceTree = "<group>"; };
 		B7DED84CEB02367120E1FCA2 /* PGPSignatureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PGPSignatureTests.swift; sourceTree = "<group>"; };
 		B7F816CA8ED534905260C394 /* ContactAccessManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactAccessManager.swift; sourceTree = "<group>"; };
@@ -367,6 +405,8 @@
 				58364B49E210FFB23463C126 /* iMailSecure */,
 				B33355D7163A51260453B28F /* iMailSecureTests */,
 				0BFC50E7841CB903AFEF95EA /* iMailSecureUITests */,
+				DCCC937357D44E90DAE88F98 /* iMailSecureWidget */,
+				A10435200C1DCB690ADC7EAA /* Shared */,
 				B0E8AA8C0388E69CD6800EE2 /* Frameworks */,
 				6040CDAE85949B13C2E2AFC0 /* Products */,
 			);
@@ -410,6 +450,7 @@
 				1FB4C248A951094849F79BD9 /* iMailSecure.app */,
 				38608E68D49A2DD52D36060A /* iMailSecureTests.xctest */,
 				629CA0BEA49CEAEBD008C3B0 /* iMailSecureUITests.xctest */,
+				73E6D6106D443E827CAD0851 /* iMailSecureWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -436,6 +477,24 @@
 				63CAA01853408BABE0801055 /* WKDLookup.swift */,
 			);
 			path = Crypto;
+			sourceTree = "<group>";
+		};
+		9E6F9452B1ACC0012960A6C9 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				06AD55FA3011C86D67197084 /* iMailSecureWidget.entitlements */,
+				A734DF330C6671BBF1E4E37D /* Info.plist */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		A10435200C1DCB690ADC7EAA /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				5C7A95CE1015759F9BE63DE2 /* WidgetSharedStore.swift */,
+			);
+			name = Shared;
+			path = Sources/Shared;
 			sourceTree = "<group>";
 		};
 		B0E8AA8C0388E69CD6800EE2 /* Frameworks */ = {
@@ -475,6 +534,7 @@
 				407B65806E207B9E29584FAC /* PGPTests.swift */,
 				72E698286EB31D572E39F34C /* RemoteContentPolicyTests.swift */,
 				24E712E0761C87D2810B5CB2 /* StoreKitPurchaseTests.swift */,
+				6BEF67A30BB89C09B45FE6AF /* WidgetSharedTests.swift */,
 				DF376CB161FDC171381FAFA0 /* WKDRealWorldTests.swift */,
 				B13BDFB46E13A8B478A2F091 /* Fixtures */,
 			);
@@ -545,6 +605,18 @@
 				F81FF05774F3EF5303F3CF1D /* SubscriptionManager.swift */,
 			);
 			path = Managers;
+			sourceTree = "<group>";
+		};
+		DCCC937357D44E90DAE88F98 /* iMailSecureWidget */ = {
+			isa = PBXGroup;
+			children = (
+				08C01381F90DA48D62CFE601 /* iMailSecureWidgetBundle.swift */,
+				036A829B0ACE8B121C1B3160 /* MailStatusWidget.swift */,
+				B466ACD973D65C1C1CE0D30D /* ToggleMailSyncIntent.swift */,
+				9E6F9452B1ACC0012960A6C9 /* Resources */,
+			);
+			name = iMailSecureWidget;
+			path = Sources/iMailSecureWidget;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -633,11 +705,13 @@
 				A21FBB69ECA21151B4459EF9 /* Sources */,
 				2B83B69B7090C41DD890D65C /* Resources */,
 				B3E4395D589F896A889BE315 /* Frameworks */,
+				008059237293512A0312D41B /* Embed Foundation Extensions */,
 				F81C486B545668FEAE96EE92 /* StoreKit-Testkonfiguration aus Release entfernen */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				D9D2A16A2FFEE237AAC5E1AD /* PBXTargetDependency */,
 			);
 			name = iMailSecure;
 			packageProductDependencies = (
@@ -647,6 +721,23 @@
 			productName = iMailSecure;
 			productReference = 1FB4C248A951094849F79BD9 /* iMailSecure.app */;
 			productType = "com.apple.product-type.application";
+		};
+		F9B8D92BD01687003AF4F2CF /* iMailSecureWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DAFA6A4137D8E49A504E0248 /* Build configuration list for PBXNativeTarget "iMailSecureWidget" */;
+			buildPhases = (
+				8C215C383AE8CD9271BF348F /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = iMailSecureWidget;
+			packageProductDependencies = (
+			);
+			productName = iMailSecureWidget;
+			productReference = 73E6D6106D443E827CAD0851 /* iMailSecureWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -665,7 +756,7 @@
 						DevelopmentTeam = "";
 					};
 					7FA3038A329A1D04C6D55672 = {
-						DevelopmentTeam = "";
+						DevelopmentTeam = 849UUTA55W;
 					};
 					D9001073440F6E8072DDE474 = {
 						DevelopmentTeam = "";
@@ -696,6 +787,7 @@
 			projectRoot = "";
 			targets = (
 				DA03BCA0FFFA65F0CB373457 /* iMailSecure */,
+				F9B8D92BD01687003AF4F2CF /* iMailSecureWidget */,
 				7FA3038A329A1D04C6D55672 /* iMailSecure-macOS */,
 				D9001073440F6E8072DDE474 /* iMailSecureTests */,
 				0B3D94262BA425875A5D6439 /* iMailSecureUITests */,
@@ -783,6 +875,7 @@
 				6700C83CFBEDD1F95FE8DF1F /* RemoteContentPolicyTests.swift in Sources */,
 				5B578E1537B4ADC22C582ADE /* StoreKitPurchaseTests.swift in Sources */,
 				928853363C1E463531DAE9AC /* WKDRealWorldTests.swift in Sources */,
+				5D29CC19AC96DDF356CB88AC /* WidgetSharedTests.swift in Sources */,
 				2AF7D1B93712181D2308773D /* iMailSecureTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -810,7 +903,19 @@
 				A13FCA2ECB96B13767E2166A /* RemoteContentPolicyTests.swift in Sources */,
 				1AB31820DA09689B66E39EEA /* StoreKitPurchaseTests.swift in Sources */,
 				5C105522C1C8E1EF7F008598 /* WKDRealWorldTests.swift in Sources */,
+				2ECC8DF01FA4330454652FB6 /* WidgetSharedTests.swift in Sources */,
 				8B086A3F1057C546524F34E9 /* iMailSecureTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8C215C383AE8CD9271BF348F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				35423245593469A8EBC722F4 /* MailStatusWidget.swift in Sources */,
+				3BD9C57E4200561A5ABEA6AC /* ToggleMailSyncIntent.swift in Sources */,
+				3BE09BD2C6B4E8E33A19FB9A /* WidgetSharedStore.swift in Sources */,
+				1405A070618CF9DDA2666182 /* iMailSecureWidgetBundle.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -882,6 +987,7 @@
 				86007288B35276A5F4CA464C /* SyncSchedule.swift in Sources */,
 				71DE4FAAAD788B8B7A81538A /* WKDLookup.swift in Sources */,
 				798F2CC747378DDB3BC92D8F /* WelcomeView.swift in Sources */,
+				0B4FDE1D67115A5E5218522E /* WidgetSharedStore.swift in Sources */,
 				33A3C802FF84B83EE0E0718A /* iMailSecure.xcdatamodeld in Sources */,
 				34458E94A57BFC2E95447425 /* iMailSecureApp.swift in Sources */,
 			);
@@ -944,6 +1050,7 @@
 				6755BF9D7EFBCB4857F3E5BD /* SyncSchedule.swift in Sources */,
 				38D1E2C01C29378E43951706 /* WKDLookup.swift in Sources */,
 				2E7B03FAF62DA1E1CBC4E8AC /* WelcomeView.swift in Sources */,
+				EE11A2D745F451B31CB3D55D /* WidgetSharedStore.swift in Sources */,
 				E44B124F7569DF986078C8CC /* iMailSecure.xcdatamodeld in Sources */,
 				299AA6846226570F26DE503F /* iMailSecureApp.swift in Sources */,
 			);
@@ -966,6 +1073,11 @@
 			isa = PBXTargetDependency;
 			target = 7FA3038A329A1D04C6D55672 /* iMailSecure-macOS */;
 			targetProxy = 74516293D09F7DF90CB49EB7 /* PBXContainerItemProxy */;
+		};
+		D9D2A16A2FFEE237AAC5E1AD /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F9B8D92BD01687003AF4F2CF /* iMailSecureWidget */;
+			targetProxy = C024501F4311DABE39E99E33 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -993,6 +1105,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = "Sources/iMailSecure/Resources/iMailSecure-macOS.entitlements";
 				COMBINE_HIDPI_IMAGES = YES;
+				DEVELOPMENT_TEAM = 849UUTA55W;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"\"Crypto/build\"",
@@ -1026,12 +1139,32 @@
 			};
 			name = Release;
 		};
+		6A389E97095DC1147E8EDF1E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Sources/iMailSecureWidget/Resources/iMailSecureWidget.entitlements;
+				DEVELOPMENT_TEAM = 849UUTA55W;
+				INFOPLIST_FILE = Sources/iMailSecureWidget/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.imailsecure.app.widget;
+				PRODUCT_NAME = iMailSecureWidget;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		9FAA9FE215BD013FFAC4456D /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = "Sources/iMailSecure/Resources/iMailSecure-macOS.entitlements";
 				COMBINE_HIDPI_IMAGES = YES;
+				DEVELOPMENT_TEAM = 849UUTA55W;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"\"Crypto/build\"",
@@ -1117,6 +1250,25 @@
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/iMailSecure.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/iMailSecure";
+			};
+			name = Debug;
+		};
+		B8101E574500AA5A101925B9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Sources/iMailSecureWidget/Resources/iMailSecureWidget.entitlements;
+				DEVELOPMENT_TEAM = 849UUTA55W;
+				INFOPLIST_FILE = Sources/iMailSecureWidget/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.imailsecure.app.widget;
+				PRODUCT_NAME = iMailSecureWidget;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -1324,6 +1476,15 @@
 			buildConfigurations = (
 				54C90579CEEB0E43B3D44E88 /* Debug */,
 				9FAA9FE215BD013FFAC4456D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		DAFA6A4137D8E49A504E0248 /* Build configuration list for PBXNativeTarget "iMailSecureWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B8101E574500AA5A101925B9 /* Debug */,
+				6A389E97095DC1147E8EDF1E /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

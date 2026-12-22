@@ -91,7 +91,7 @@ final class MailStore: ObservableObject {
 
     /// Vollständiger Abgleich aller Konten: Ordnerliste + Posteingang.
     func syncAll() async {
-        guard !isSyncing else { return }
+        guard WidgetSharedStore.syncEnabled, !isSyncing else { return }
         beginSync()
         defer { endSync() }
 
@@ -105,6 +105,7 @@ final class MailStore: ObservableObject {
 
     /// Nur die Ordnerlisten neu laden (z. B. nach dem Anlegen eines Ordners).
     func refreshFolders() async {
+        guard WidgetSharedStore.syncEnabled else { return }
         let engines = Array(syncEngines.values)
         await withTaskGroup(of: Void.self) { group in
             for engine in engines {
@@ -115,7 +116,7 @@ final class MailStore: ObservableObject {
 
     /// Die aktuelle Auswahl aktualisieren. Ohne Auswahl wird alles geladen.
     func sync(_ selection: MailboxSelection?) async {
-        guard !isSyncing else { return }
+        guard WidgetSharedStore.syncEnabled, !isSyncing else { return }
         guard let selection else {
             await syncAll()
             return
@@ -170,6 +171,7 @@ final class MailStore: ObservableObject {
 
     /// Optionaler Auto-Sync: nur wenn der Nutzer ein Intervall/Uhrzeit gewählt hat.
     func autoSyncIfDue() async {
+        guard WidgetSharedStore.syncEnabled else { return }
         let schedule = SyncScheduleStore.schedule
         guard schedule != .onDemand else { return }
         guard !isSyncing else { return }
@@ -426,6 +428,35 @@ final class MailStore: ObservableObject {
     /// Ungelesene im gemeinsamen Posteingang — Grundlage für das Tab-Badge.
     var unreadInboxCount: Int {
         messages(for: .unifiedInbox).filter { !$0.isRead }.count
+    }
+
+    /// Schreibt nur Zähler (keine Mail-Inhalte) in den App-Group-Snapshot
+    /// für das Widget. Wird nach jedem Sync und jeder Leseänderung aufgerufen.
+    func publishWidgetSnapshot(accounts: [EmailAccount]) {
+        let active = accounts.filter(\.isActive)
+        let unreadByAccount = Dictionary(
+            grouping: messages.filter { isInbox($0) && !$0.isRead },
+            by: \.accountID
+        ).mapValues(\.count)
+
+        let perAccount = active.compactMap { account -> WidgetMailSnapshot.AccountUnread? in
+            guard let count = unreadByAccount[account.id], count > 0 else { return nil }
+            return WidgetMailSnapshot.AccountUnread(
+                accountID: account.id,
+                email: account.email,
+                unreadCount: count
+            )
+        }
+
+        let snapshot = WidgetMailSnapshot(
+            unreadCount: perAccount.reduce(0) { $0 + $1.unreadCount },
+            accountsWithNewMail: perAccount.count,
+            totalAccounts: active.count,
+            syncEnabled: WidgetSharedStore.syncEnabled,
+            lastUpdated: Date(),
+            perAccount: perAccount
+        )
+        WidgetSharedStore.save(snapshot)
     }
 
     func markAsRead(_ message: EmailMessage) {

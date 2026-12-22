@@ -141,6 +141,14 @@ struct SettingsView: View {
 
                 // Nachrichtenoptionen
                 Section("Nachrichtenoptionen") {
+                    Toggle("Mailsync", isOn: Binding(
+                        get: { WidgetSharedStore.syncEnabled },
+                        set: { WidgetSharedStore.setSyncEnabled($0) }
+                    ))
+                    Text("Hauptschalter für den IMAP-Abruf; auch direkt im Widget umschaltbar. Bei „Aus“ wird nicht mit dem Server verbunden.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+
                     Toggle("Lesebestätigung standardmäßig anfordern", isOn: $defaultRequestMDN)
 
                     Picker("Nachrichten automatisch laden", selection: $syncScheduleRaw) {

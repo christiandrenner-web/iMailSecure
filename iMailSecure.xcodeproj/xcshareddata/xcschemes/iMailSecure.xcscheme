@@ -21,6 +21,20 @@
                ReferencedContainer = "container:iMailSecure.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "F9B8D92BD01687003AF4F2CF"
+               BuildableName = "iMailSecureWidget.appex"
+               BlueprintName = "iMailSecureWidget"
+               ReferencedContainer = "container:iMailSecure.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction

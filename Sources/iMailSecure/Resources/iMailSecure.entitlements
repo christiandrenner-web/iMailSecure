@@ -15,6 +15,13 @@
   <!-- ─── Background Fetch ──────────────────────────────────── -->
   <!-- Kein eigenes Entitlement nötig: iOS nutzt UIBackgroundModes (fetch) in Info.plist. -->
 
+  <!-- ─── App Group: gemeinsamer Zahlen-Snapshot für das Widget ─ -->
+  <!-- Kein Mail-Inhalt, keine Passwörter – nur Zähler und Sync-Status. -->
+  <key>com.apple.security.application-groups</key>
+  <array>
+    <string>group.io.imailsecure.shared</string>
+  </array>
+
   <!-- ─── Network Extensions (optional für VPN/Proxy) ──────── -->
   <!-- Nur aktivieren wenn benötigt -->
   <!-- <key>com.apple.developer.networking.networkextension</key>

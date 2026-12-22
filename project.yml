@@ -43,12 +43,15 @@ targets:
           - "**/.DS_Store"
           - "Resources/Info*.plist"     # kommen über INFOPLIST_FILE ins Bundle
           - "Resources/*.entitlements"  # gehören in die Signatur
+      - path: Sources/Shared
       # Nur für StoreKit-Tests im Simulator: Die App muss die Konfiguration
       # im Bundle haben, damit SKTestSession sie dem UI-Test zuordnen kann.
       # Der Post-Build-Schritt entfernt sie aus Release-Builds.
       - path: iMailSecure.storekit
         buildPhase: resources
     dependencies:
+      - target: iMailSecureWidget
+        embed: true
       - package: SwiftMail
       - package: swift-log
         product: Logging
@@ -68,6 +71,21 @@ targets:
             rm -f "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/iMailSecure.storekit"
           fi
 
+  # MARK: - iOS Widget Extension
+  iMailSecureWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Sources/iMailSecureWidget
+      - path: Sources/Shared
+    settings:
+      base:
+        PRODUCT_NAME: iMailSecureWidget
+        PRODUCT_BUNDLE_IDENTIFIER: io.imailsecure.app.widget
+        INFOPLIST_FILE: Sources/iMailSecureWidget/Resources/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Sources/iMailSecureWidget/Resources/iMailSecureWidget.entitlements
+        SKIP_INSTALL: YES
+
   # MARK: - macOS Target (geplant)
   iMailSecure-macOS:
     type: application
@@ -78,6 +96,7 @@ targets:
           - "**/.DS_Store"
           - "Resources/Info*.plist"
           - "Resources/*.entitlements"
+      - path: Sources/Shared
     dependencies:
       - package: SwiftMail
       - package: swift-log
@@ -94,6 +113,7 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SUPPORTS_MACCATALYST: NO
         LS_MINIMUM_SYSTEM_VERSION: "15.0"
+        DEVELOPMENT_TEAM: 849UUTA55W
 
   # MARK: - iOS Tests
   iMailSecureTests:
@@ -148,6 +168,7 @@ schemes:
     build:
       targets:
         iMailSecure: all
+        iMailSecureWidget: all
     run:
       config: Debug
       storeKitConfiguration: iMailSecure.storekit

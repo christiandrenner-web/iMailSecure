@@ -20,12 +20,16 @@ import SwiftMail
 
 enum MailSyncError: LocalizedError {
     case missingPassword
+    case syncDisabled
 
     var errorDescription: String? {
         switch self {
         case .missingPassword:
             return String(localized: "error.sync.missingPassword",
                           defaultValue: "Kein Passwort gespeichert.")
+        case .syncDisabled:
+            return String(localized: "error.sync.disabled",
+                          defaultValue: "Mailsync ist ausgeschaltet.")
         }
     }
 }
@@ -344,7 +348,10 @@ final class MailSyncEngine {
     /// Eine Verbindung pro Operation. Konto-Passwort, TLS-Pinning und
     /// Abmelden liegen an genau einer Stelle — kein Pfad kann sie vergessen.
     private func withServer<T>(_ operation: @escaping (IMAPServer) async throws -> T) async throws -> T {
-        try await withThrowingTaskGroup(of: T.self) { group in
+        // Globaler Schalter (Widget oder Einstellungen): keine IMAP-Verbindung,
+        // kein Passwortzugriff, kein Fehlerbanner.
+        guard WidgetSharedStore.syncEnabled else { throw MailSyncError.syncDisabled }
+        return try await withThrowingTaskGroup(of: T.self) { group in
             group.addTask {
                 try await self._withServer(operation)
             }
@@ -442,6 +449,7 @@ final class MailSyncEngine {
     }
 
     private func report(_ error: Error) async {
+        if case MailSyncError.syncDisabled = error { return }
         let message = Self.userFacingMessage(for: error, account: account)
         logger.error("Sync-Fehler: \(message)")
         await MainActor.run {

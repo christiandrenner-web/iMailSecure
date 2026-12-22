@@ -25,6 +25,7 @@ struct iMailSecureApp: App {
                 .environmentObject(subscription)
                 .task {
                     mailStore.loadAccounts(from: accountStore)
+                    mailStore.publishWidgetSnapshot(accounts: accountStore.accounts)
                     // Kein Auto-Sync beim Start: Standard ist On Demand.
                     await mailStore.autoSyncIfDue()
                 }
@@ -33,6 +34,18 @@ struct iMailSecureApp: App {
                 // einem App-Neustart.
                 .onReceive(accountStore.$accounts) { accounts in
                     mailStore.loadAccounts(from: accountStore)
+                    mailStore.publishWidgetSnapshot(accounts: accounts)
+                }
+                // Jede Nachrichtenänderung (Sync, Gelesen, Löschen) aktualisiert
+                // den Zahlen-Snapshot des Widgets.
+                .onReceive(mailStore.$messages) { _ in
+                    mailStore.publishWidgetSnapshot(accounts: accountStore.accounts)
+                }
+                // Widget-Schalter kann auch im laufenden App-Prozess umgestellt werden.
+                .onReceive(NotificationCenter.default.publisher(
+                    for: WidgetSharedStore.syncChangedNotification
+                )) { _ in
+                    mailStore.publishWidgetSnapshot(accounts: accountStore.accounts)
                 }
                 // Optionaler Auto-Sync-Timer (nur wenn in Einstellungen aktiviert).
                 .task(id: syncScheduleRaw) {
@@ -54,6 +67,7 @@ struct iMailSecureApp: App {
                         isObscured = newPhase != .active
                     }
                     if newPhase == .active {
+                        mailStore.publishWidgetSnapshot(accounts: accountStore.accounts)
                         Task { await mailStore.autoSyncIfDue() }
                     }
                 }
