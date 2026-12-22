@@ -370,7 +370,9 @@ final class MailStore: ObservableObject {
             }
             filtered = items.map { Self.message(from: $0) }
         }
-        return filtered.sorted { $0.date > $1.date }
+        var seen = Set<String>()
+        let unique = filtered.filter { seen.insert($0.listID).inserted }
+        return unique.sorted { $0.date > $1.date }
     }
 
     private static func message(from item: OutboxItem) -> EmailMessage {

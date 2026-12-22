@@ -13,7 +13,7 @@ struct InboxView: View {
 
     var body: some View {
         NavigationStack {
-            let displayed = vm.filteredMessages(from: mailStore)
+            let displayed = vm.uniqueMessages(from: mailStore)
             List(selection: $selectedIDs) {
                 ForEach(displayed, id: \.listID) { message in
                     row(for: message, in: displayed)
@@ -107,82 +107,14 @@ struct InboxView: View {
                         refreshButton
                     }
                 }
-                ToolbarItemGroup(placement: .bottomBar) {
-                    if isSelecting {
-                        let selected = selectedMessages(from: displayed)
-                        let role = currentRole
-
-                        Button {
-                            let allFlagged = !selected.isEmpty && selected.allSatisfy(\.isFlagged)
-                            mailStore.setFlagged(!allFlagged, for: selected)
-                        } label: {
-                            Label("Markieren", systemImage: "flag")
-                        }
-                        .disabled(selected.isEmpty)
-
-                        Menu {
-                            moveMenu(for: selected)
-                        } label: {
-                            Label("Verschieben", systemImage: "folder")
-                        }
-                        .disabled(selected.isEmpty)
-
-                        Spacer()
-
-                        Menu {
-                            Button {
-                                let allRead = !selected.isEmpty && selected.allSatisfy(\.isRead)
-                                if allRead { mailStore.markAsUnread(selected) } else { mailStore.markAsRead(selected) }
-                            } label: {
-                                Label("Gelesen/Ungelesen", systemImage: "envelope.badge")
-                            }
-
-                            Button {
-                                prepareForward(selected: selected)
-                            } label: {
-                                Label("Weiterleiten", systemImage: "arrowshape.turn.up.right")
-                            }
-                            .disabled(selected.count != 1)
-
-                            if role == .trash {
-                                Button {
-                                    restore(selected)
-                                } label: {
-                                    Label("Wiederherstellen", systemImage: "arrow.uturn.backward")
-                                }
-                            }
-
-                            if canResend(role: role) {
-                                Button {
-                                    resend(selected: selected)
-                                } label: {
-                                    Label(resendLabel(for: role), systemImage: "paperplane")
-                                }
-                                .disabled(selected.count != 1)
-                            }
-                        } label: {
-                            Label("Mehr", systemImage: "ellipsis.circle")
-                        }
-                        .disabled(selected.isEmpty)
-
-                        Spacer()
-
-                        Button(role: .destructive) {
-                            if role == .trash {
-                                mailStore.permanentlyDelete(selected)
-                            } else {
-                                mailStore.delete(selected)
-                            }
-                            endSelection()
-                        } label: {
-                            Label(role == .trash ? "Endgültig löschen" : "Löschen", systemImage: "trash")
-                        }
-                        .disabled(selected.isEmpty)
-                    }
+            }
+            .safeAreaInset(edge: .bottom) {
+                if isSelecting {
+                    selectionActionBar(displayed: displayed)
                 }
             }
             .overlay {
-                if vm.filteredMessages(from: mailStore).isEmpty && !mailStore.isSyncing {
+                if displayed.isEmpty && !mailStore.isSyncing {
                     emptyStateView
                 }
                 if mailStore.isSyncing {
@@ -280,6 +212,97 @@ struct InboxView: View {
                       )
             )
         )
+    }
+
+    /// Aktionsleiste für die Mehrfachauswahl. Horizontal scrollbar, damit auf
+    /// schmalen iPhones keine Aktionen von der Toolbar verworfen werden.
+    @ViewBuilder
+    private func selectionActionBar(displayed: [EmailMessage]) -> some View {
+        let selected = selectedMessages(from: displayed)
+        let role = currentRole
+
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                actionChip("Markieren", systemImage: "flag", disabled: selected.isEmpty) {
+                    let allFlagged = !selected.isEmpty && selected.allSatisfy(\.isFlagged)
+                    mailStore.setFlagged(!allFlagged, for: selected)
+                }
+
+                actionMenu("Verschieben", systemImage: "folder", disabled: selected.isEmpty) {
+                    moveMenu(for: selected)
+                }
+
+                actionChip("Gelesen/Ungelesen", systemImage: "envelope.badge", disabled: selected.isEmpty) {
+                    let allRead = !selected.isEmpty && selected.allSatisfy(\.isRead)
+                    if allRead { mailStore.markAsUnread(selected) } else { mailStore.markAsRead(selected) }
+                }
+
+                actionChip("Weiterleiten", systemImage: "arrowshape.turn.up.right",
+                           disabled: selected.count != 1) {
+                    prepareForward(selected: selected)
+                }
+
+                if role == .trash {
+                    actionChip("Wiederherstellen", systemImage: "arrow.uturn.backward",
+                               disabled: selected.isEmpty) {
+                        restore(selected)
+                    }
+                }
+
+                if canResend(role: role) {
+                    actionChip(resendLabel(for: role), systemImage: "paperplane",
+                               disabled: selected.count != 1) {
+                        resend(selected: selected)
+                    }
+                }
+
+                actionChip(role == .trash ? "Endgültig löschen" : "Löschen",
+                           systemImage: "trash", destructive: true,
+                           disabled: selected.isEmpty) {
+                    if role == .trash {
+                        mailStore.permanentlyDelete(selected)
+                    } else {
+                        mailStore.delete(selected)
+                    }
+                    endSelection()
+                }
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+        }
+        .background(.bar)
+    }
+
+    private func actionChip(_ title: String, systemImage: String,
+                            destructive: Bool = false, disabled: Bool = false,
+                            action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: systemImage)
+                .font(.subheadline.weight(.medium))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .background(destructive ? Color.red.opacity(0.12) : Color.secondary.opacity(0.12),
+                            in: Capsule())
+                .foregroundStyle(destructive ? Color.red : Color.primary)
+        }
+        .buttonStyle(.plain)
+        .disabled(disabled)
+        .opacity(disabled ? 0.4 : 1)
+    }
+
+    private func actionMenu<Content: View>(_ title: String, systemImage: String,
+                                           disabled: Bool = false,
+                                           @ViewBuilder content: () -> Content) -> some View {
+        Menu(content: content) {
+            Label(title, systemImage: systemImage)
+                .font(.subheadline.weight(.medium))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .background(Color.secondary.opacity(0.12), in: Capsule())
+                .foregroundStyle(Color.primary)
+        }
+        .disabled(disabled)
+        .opacity(disabled ? 0.4 : 1)
     }
 
     @ViewBuilder

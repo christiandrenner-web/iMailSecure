@@ -17,6 +17,14 @@ final class InboxViewModel: ObservableObject {
         }
     }
 
+    /// Gefilterte Nachrichten mit eindeutigen `listID`s. `List(selection:)`
+    /// und `ForEach` setzen eindeutige IDs voraus; doppelte Einträge aus
+    /// Cache und Server würden sonst zu undefiniertem Auswahlverhalten führen.
+    func uniqueMessages(from store: MailStore) -> [EmailMessage] {
+        var seen = Set<String>()
+        return filteredMessages(from: store).filter { seen.insert($0.listID).inserted }
+    }
+
     func unreadCount(from store: MailStore) -> Int {
         guard let selection = store.selection else { return 0 }
         return store.messages(for: selection).filter { !$0.isRead }.count
