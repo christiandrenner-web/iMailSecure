@@ -110,17 +110,21 @@ struct InboxView: View {
                 ToolbarItemGroup(placement: .bottomBar) {
                     if isSelecting {
                         let selected = selectedMessages(from: displayed)
+                        let role = currentRole
+
                         Button {
-                            mailStore.markAsRead(selected)
+                            let allFlagged = !selected.isEmpty && selected.allSatisfy(\.isFlagged)
+                            mailStore.setFlagged(!allFlagged, for: selected)
                         } label: {
-                            Label("Gelesen", systemImage: "envelope.open")
+                            Label("Markieren", systemImage: "flag")
                         }
                         .disabled(selected.isEmpty)
 
                         Button {
-                            mailStore.markAsUnread(selected)
+                            let allRead = !selected.isEmpty && selected.allSatisfy(\.isRead)
+                            if allRead { mailStore.markAsUnread(selected) } else { mailStore.markAsRead(selected) }
                         } label: {
-                            Label("Ungelesen", systemImage: "envelope.badge")
+                            Label("Gelesen", systemImage: "envelope.open")
                         }
                         .disabled(selected.isEmpty)
 
@@ -132,6 +136,26 @@ struct InboxView: View {
                             Label("Verschieben", systemImage: "folder")
                         }
                         .disabled(selected.isEmpty)
+
+                        if role == .trash {
+                            Spacer()
+                            Button {
+                                restore(selected)
+                            } label: {
+                                Label("Wiederherstellen", systemImage: "arrow.uturn.backward")
+                            }
+                            .disabled(selected.isEmpty)
+                        }
+
+                        if canResend(role: role) {
+                            Spacer()
+                            Button {
+                                resend(selected: selected)
+                            } label: {
+                                Label(resendLabel(for: role), systemImage: "paperplane")
+                            }
+                            .disabled(selected.count != 1)
+                        }
 
                         Spacer()
 
@@ -145,10 +169,14 @@ struct InboxView: View {
                         Spacer()
 
                         Button(role: .destructive) {
-                            mailStore.delete(selected)
+                            if role == .trash {
+                                mailStore.permanentlyDelete(selected)
+                            } else {
+                                mailStore.delete(selected)
+                            }
                             endSelection()
                         } label: {
-                            Label("Löschen", systemImage: "trash")
+                            Label(role == .trash ? "Endgültig löschen" : "Löschen", systemImage: "trash")
                         }
                         .disabled(selected.isEmpty)
                     }
@@ -315,8 +343,7 @@ struct InboxView: View {
         let accountIDs = Set(selected.map(\.accountID))
         if selected.isEmpty {
             Text("Keine Nachricht ausgewählt")
-        } else if accountIDs.count != 1, let accountID = accountIDs.first {
-            // Mehrere Konten: nur gemeinsam sichere Ziele anbieten (kein Server-Verschieben).
+        } else if accountIDs.count != 1 {
             Text("Nur Nachrichten desselben Kontos gemeinsam verschieben")
         } else if let accountID = selected.first?.accountID {
             let folders = mailStore.folders(for: accountID)
@@ -333,6 +360,65 @@ struct InboxView: View {
                 }
             }
         }
+    }
+
+    private var currentRole: MailFolderRole? {
+        switch mailStore.selection {
+        case .unifiedInbox:
+            return .inbox
+        case .unifiedFolder(let role):
+            return role
+        case .folder(_, let folder):
+            return folder.role
+        case .outbox:
+            return nil
+        case .none:
+            return nil
+        }
+    }
+
+    private var isOutboxSelection: Bool {
+        if case .outbox = mailStore.selection { return true }
+        return false
+    }
+
+    private func canResend(role: MailFolderRole?) -> Bool {
+        role == .sent || role == .drafts || isOutboxSelection
+    }
+
+    private func resendLabel(for role: MailFolderRole?) -> String {
+        if role == .drafts || isOutboxSelection {
+            return String(localized: "inbox.action.editDraft", defaultValue: "Bearbeiten")
+        }
+        return String(localized: "inbox.action.resend", defaultValue: "Erneut senden")
+    }
+
+    private func restore(_ selected: [EmailMessage]) {
+        for message in selected {
+            mailStore.restoreFromTrash(message)
+        }
+        endSelection()
+    }
+
+    private func resend(selected: [EmailMessage]) {
+        guard let message = selected.first else { return }
+        let account = accountStore.accounts.first(where: { $0.id == message.accountID }) ?? accountStore.accounts.first
+        guard let account else { return }
+        let vm = ComposeViewModel(account: account)
+        vm.draft = draft(from: message)
+        forwardCompose = ForwardCompose(account: account, draft: vm.draft)
+        endSelection()
+    }
+
+    private func draft(from message: EmailMessage) -> EmailDraft {
+        var draft = EmailDraft()
+        draft.toText = message.to.map(\.address).joined(separator: ", ")
+        draft.ccText = message.cc.map(\.address).joined(separator: ", ")
+        draft.bccText = message.bcc.map(\.address).joined(separator: ", ")
+        draft.subject = message.subject
+        draft.body = message.body
+        draft.attachments = message.attachments
+        return draft
     }
 }
 

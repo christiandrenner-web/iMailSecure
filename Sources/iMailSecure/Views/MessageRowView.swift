@@ -21,6 +21,13 @@ struct MessageRowView: View {
 
                     Spacer()
 
+                    if message.isFlagged {
+                        Image(systemName: "flag.fill")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                            .accessibilityLabel("Markiert")
+                    }
+
                     Text(message.date.formatted(date: .omitted, time: .shortened))
                         .font(.caption)
                         .foregroundStyle(.secondary)

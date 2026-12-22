@@ -450,6 +450,22 @@ final class MailStore: ObservableObject {
         for message in messagesToMark { markAsUnread(message) }
     }
 
+    func toggleFlag(_ message: EmailMessage) {
+        setFlagged(!message.isFlagged, for: message)
+    }
+
+    func setFlagged(_ flagged: Bool, for message: EmailMessage) {
+        if let idx = messages.firstIndex(where: { $0.listID == message.listID }) {
+            messages[idx].isFlagged = flagged
+            let updated = messages[idx]
+            cache?.upsert(messages: [updated], for: updated.accountID, folder: updated.folder)
+        }
+    }
+
+    func setFlagged(_ flagged: Bool, for messagesToFlag: [EmailMessage]) {
+        for message in messagesToFlag { setFlagged(flagged, for: message) }
+    }
+
     func delete(_ messagesToDelete: [EmailMessage]) {
         for message in messagesToDelete { delete(message) }
     }
@@ -505,6 +521,30 @@ final class MailStore: ObservableObject {
     func permanentlyDelete(_ message: EmailMessage) {
         messages.removeAll { $0.listID == message.listID }
         cache?.removeMessage(accountID: message.accountID, folder: message.folder, messageID: message.id)
+    }
+
+    func permanentlyDelete(_ messagesToDelete: [EmailMessage]) {
+        for message in messagesToDelete { permanentlyDelete(message) }
+    }
+
+    /// Stellt eine Mail aus dem Papierkorb im Posteingang wieder her.
+    func restoreFromTrash(_ message: EmailMessage) {
+        let inbox = folder(for: message.accountID, role: .inbox)
+        let target = inbox?.name ?? "INBOX"
+        let source = message.folder
+        guard source != target else { return }
+
+        if let idx = messages.firstIndex(where: { $0.listID == message.listID }) {
+            messages[idx].folder = target
+            messages[idx].isMarkedDeleted = false
+            let moved = messages[idx]
+            cache?.removeMessage(accountID: moved.accountID, folder: source, messageID: moved.id)
+            cache?.upsert(messages: [moved], for: moved.accountID, folder: moved.folder)
+        }
+
+        if message.uid > 0, let engine = syncEngines[message.accountID] {
+            Task { await engine.move(message, to: target) }
+        }
     }
 
     private static func outboxID(from messageID: String) -> UUID? {
