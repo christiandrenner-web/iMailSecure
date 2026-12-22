@@ -242,6 +242,21 @@ final class MailSyncEngine {
         }
     }
 
+    /// Setzt oder entfernt das IMAP-Flag \\Flagged (Stern/Markierung).
+    func setFlagged(_ flagged: Bool, for message: EmailMessage) async {
+        guard message.uid > 0 else { return }
+        do {
+            try await withServer { server in
+                try await server.selectMailbox(message.folder)
+                let uidSet = UIDSet(UID(message.uid))
+                try await server.store(flags: [.flagged], on: uidSet, operation: flagged ? .add : .remove)
+            }
+            await MainActor.run { mailStore?.lastSyncError = nil }
+        } catch {
+            await report(error)
+        }
+    }
+
     // MARK: – MDN-Bestätigung senden
 
     func sendMDN(for message: EmailMessage, to address: String) async {
@@ -495,6 +510,7 @@ final class MailSyncEngine {
         let uidValue      = msg.uid.map { UInt32("\($0)") ?? 0 } ?? 0
         let msgID         = msg.header.messageId.map { "\($0)" } ?? UUID().uuidString
         let isRead        = msg.flags.contains(.seen)
+        let isFlagged     = msg.flags.contains(.flagged)
 
         let mdnRequested  = msg.header.additionalFields?["disposition-notification-to"] != nil
         // Autocrypt wird nur mitgenommen, damit die Oberfläche ihn auf
@@ -545,6 +561,7 @@ final class MailSyncEngine {
             htmlBody: htmlBody,
             isHTML: htmlBody != nil,
             isRead: isRead,
+            isFlagged: isFlagged,
             attachments: attachments,
             mdnRequested: mdnRequested,
             folder: folder,

@@ -460,6 +460,9 @@ final class MailStore: ObservableObject {
             let updated = messages[idx]
             cache?.upsert(messages: [updated], for: updated.accountID, folder: updated.folder)
         }
+        if message.uid > 0, let engine = syncEngines[message.accountID] {
+            Task { await engine.setFlagged(flagged, for: message) }
+        }
     }
 
     func setFlagged(_ flagged: Bool, for messagesToFlag: [EmailMessage]) {
