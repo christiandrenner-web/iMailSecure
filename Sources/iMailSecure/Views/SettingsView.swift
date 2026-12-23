@@ -32,7 +32,18 @@ struct SettingsView: View {
                         NavigationLink {
                             AccountDetailView(account: account)
                         } label: {
-                            accountRow(account)
+                            VStack(alignment: .leading, spacing: 2) {
+                                HStack(spacing: 6) {
+                                    Text(account.displayName).font(.body)
+                                    if account.authMethod == .googleOAuth {
+                                        Image(systemName: "g.circle")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                            .accessibilityLabel("Google-Anmeldung")
+                                    }
+                                }
+                                Text(account.email).font(.caption).foregroundStyle(.secondary)
+                            }
                         }
                     }
                     Button {

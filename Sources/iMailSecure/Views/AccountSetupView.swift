@@ -22,6 +22,7 @@ struct AccountSetupView: View {
     @State private var successMessage: String?
     @State private var isSaving     = false
     @State private var showPassword = false
+    @State private var isGoogleSigningIn = false
     @FocusState private var focusedField: Field?
 
     enum Field { case displayName, email, password, imapHost, smtpHost }
@@ -39,6 +40,28 @@ struct AccountSetupView: View {
     var body: some View {
         NavigationStack {
             Form {
+                // Google-Anmeldung (OAuth, ohne App-Passwort)
+                Section {
+                    Button {
+                        signInWithGoogle()
+                    } label: {
+                        HStack {
+                            Label("Mit Google anmelden", systemImage: "person.crop.circle.badge.checkmark")
+                            Spacer()
+                            if isGoogleSigningIn {
+                                ProgressView().controlSize(.small)
+                            }
+                        }
+                    }
+                    .disabled(isGoogleSigningIn || isSaving)
+
+                    Text("Öffnet den Google-Anmelde-Dialog im System-Browser. iMail Secure erhält nur einen Mail-Zugang (IMAP/SMTP) und speichert den Token lokal im iOS-Schlüsselbund. Kein Google-SDK, kein eigener Server. Für mehrere Gmail-Konten den Vorgang je Konto wiederholen.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                } header: {
+                    Text("Google Mail")
+                }
+
                 // Anbieter-Schnellauswahl
                 Section("Anbieter") {
                     ScrollView(.horizontal, showsIndicators: false) {
@@ -164,7 +187,7 @@ struct AccountSetupView: View {
                 }
 
                 Section {
-                    Text("Hinweis: Gmail funktioniert nicht mit normalem Google-Passwort. Nutze ein App-Passwort (Google-Konto mit 2‑Faktor) und aktiviere IMAP in Gmail. iCloud benötigt ebenfalls ein app-spezifisches Passwort.")
+                    Text("Gmail: am einfachsten oben über \"Mit Google anmelden\". Alternativ (ohne Google-Login) nur mit App-Passwort bei aktiviertem 2‑Faktor und IMAP. iCloud benötigt ein app-spezifisches Passwort.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -205,6 +228,53 @@ struct AccountSetupView: View {
 
     private func applyProvider(_ p: (String, String, String, String, String)) {
         imapHost = p.1; imapPort = p.2; smtpHost = p.3; smtpPort = p.4
+    }
+
+    private func signInWithGoogle() {
+        #if DEBUG
+        let canAdd = true
+        #else
+        let canAdd = subscription.canAddAccount(currentCount: accountStore.accounts.count)
+        #endif
+        guard canAdd else {
+            errorMessage = String(
+                localized: "account.error.limit",
+                defaultValue: "Die kostenlose Version unterstützt ein Konto. iMail Secure Pro hebt die Beschränkung auf."
+            )
+            return
+        }
+        isGoogleSigningIn = true
+        errorMessage = nil
+        successMessage = nil
+        Task { @MainActor in
+            do {
+                let signedIn = try await GoogleOAuthManager.shared.signIn()
+                let account = EmailAccount.gmail(
+                    displayName: signedIn.displayName,
+                    email: signedIn.email
+                )
+                if accountStore.accounts.contains(where: { $0.email.caseInsensitiveCompare(account.email) == .orderedSame }) {
+                    GoogleOAuthManager.shared.signOut(accountID: account.id)
+                    errorMessage = String(
+                        format: String(localized: "account.error.exists",
+                                       defaultValue: "Das Konto %@ ist bereits vorhanden."),
+                        signedIn.email
+                    )
+                    isGoogleSigningIn = false
+                    return
+                }
+                try KeychainManager.shared.saveOAuthToken(signedIn.token, forAccount: account.id.uuidString)
+                accountStore.add(account)
+                successMessage = String(localized: "account.success.google",
+                                       defaultValue: "Google-Konto verbunden ✓ Zugriff lokal im Schlüsselbund gespeichert.")
+                mailStore.loadAccounts(from: accountStore)
+                await mailStore.syncAll()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { dismiss() }
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+            isGoogleSigningIn = false
+        }
     }
 
     private func saveAccount() {

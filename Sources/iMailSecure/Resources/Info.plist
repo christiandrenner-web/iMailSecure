@@ -56,6 +56,21 @@
     <string>UIInterfaceOrientationLandscapeRight</string>
   </array>
 
+  <!-- ─── Google OAuth Redirect (ASWebAuthenticationSession) ──── -->
+  <key>CFBundleURLTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeRole</key>
+      <string>Editor</string>
+      <key>CFBundleURLName</key>
+      <string>io.imailsecure.app.google-oauth</string>
+      <key>CFBundleURLSchemes</key>
+      <array>
+        <string>com.googleusercontent.apps.613359970515-a0hvjl98jksiko2n0sn1q3rv02kqgs75</string>
+      </array>
+    </dict>
+  </array>
+
   <!-- ─── SwiftUI Scene ─────────────────────────────────────────── -->
   <key>UIApplicationSceneManifest</key>
   <dict>

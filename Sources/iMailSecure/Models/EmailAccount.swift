@@ -43,6 +43,24 @@ enum ConnectionSecurity: String, Codable, CaseIterable {
     }
 }
 
+// MARK: – Authentifizierung
+
+/// Wie sich das Konto gegenüber IMAP/SMTP ausweist.
+/// Passwort bleibt Default (Rückwärtskompatibilität zu bestehenden Konten).
+enum AccountAuthMethod: String, Codable, CaseIterable, Sendable {
+    case password
+    case googleOAuth
+
+    var displayName: String {
+        switch self {
+        case .password:
+            return String(localized: "auth.password", defaultValue: "Passwort")
+        case .googleOAuth:
+            return String(localized: "auth.google", defaultValue: "Google (OAuth)")
+        }
+    }
+}
+
 // MARK: – Modell
 
 struct EmailAccount: Identifiable, Codable, Equatable {
@@ -62,14 +80,58 @@ struct EmailAccount: Identifiable, Codable, Equatable {
 
     var username: String
     var isActive: Bool = true
+    /// Standard: Passwort – damit bestehende gespeicherte Konten unverändert laden.
+    var authMethod: AccountAuthMethod = .password
 
-    // MARK: – Rückwärtskompatibilität (alte Bool-Felder)
-    // CodingKeys damit imapUseTLS/smtpUseTLS beim Laden ignoriert werden
     private enum CodingKeys: String, CodingKey {
         case id, displayName, email
         case imapHost, imapPort, imapSecurity
         case smtpHost, smtpPort, smtpSecurity
-        case username, isActive
+        case username, isActive, authMethod
+    }
+
+    init(
+        id: UUID = UUID(),
+        displayName: String,
+        email: String,
+        imapHost: String,
+        imapPort: Int,
+        imapSecurity: ConnectionSecurity = .implicit,
+        smtpHost: String,
+        smtpPort: Int,
+        smtpSecurity: ConnectionSecurity = .implicit,
+        username: String,
+        isActive: Bool = true,
+        authMethod: AccountAuthMethod = .password
+    ) {
+        self.id = id
+        self.displayName = displayName
+        self.email = email
+        self.imapHost = imapHost
+        self.imapPort = imapPort
+        self.imapSecurity = imapSecurity
+        self.smtpHost = smtpHost
+        self.smtpPort = smtpPort
+        self.smtpSecurity = smtpSecurity
+        self.username = username
+        self.isActive = isActive
+        self.authMethod = authMethod
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        displayName = try c.decode(String.self, forKey: .displayName)
+        email = try c.decode(String.self, forKey: .email)
+        imapHost = try c.decode(String.self, forKey: .imapHost)
+        imapPort = try c.decode(Int.self, forKey: .imapPort)
+        imapSecurity = try c.decodeIfPresent(ConnectionSecurity.self, forKey: .imapSecurity) ?? .implicit
+        smtpHost = try c.decode(String.self, forKey: .smtpHost)
+        smtpPort = try c.decode(Int.self, forKey: .smtpPort)
+        smtpSecurity = try c.decodeIfPresent(ConnectionSecurity.self, forKey: .smtpSecurity) ?? .implicit
+        username = try c.decode(String.self, forKey: .username)
+        isActive = try c.decodeIfPresent(Bool.self, forKey: .isActive) ?? true
+        authMethod = try c.decodeIfPresent(AccountAuthMethod.self, forKey: .authMethod) ?? .password
     }
 
     // MARK: – Port-Validierung
@@ -101,6 +163,22 @@ struct EmailAccount: Identifiable, Codable, Equatable {
         }
     }
 
+    /// Google-Konten sind immer Gmail-IMAP/SMTP.
+    static func gmail(displayName: String, email: String) -> EmailAccount {
+        EmailAccount(
+            displayName: displayName.isEmpty ? email : displayName,
+            email: email,
+            imapHost: "imap.gmail.com",
+            imapPort: 993,
+            imapSecurity: .implicit,
+            smtpHost: "smtp.gmail.com",
+            smtpPort: 465,
+            smtpSecurity: .implicit,
+            username: email,
+            authMethod: .googleOAuth
+        )
+    }
+
     // MARK: – Passwort (Keychain)
 
     /// Passwort aus dem Keychain lesen
@@ -111,5 +189,11 @@ struct EmailAccount: Identifiable, Codable, Equatable {
     /// Passwort sicher im Keychain ablegen
     func savePassword(_ pwd: String) throws {
         try KeychainManager.shared.savePassword(pwd, forAccount: id.uuidString)
+    }
+
+    /// Entfernt alle lokal gespeicherten Zugangsdaten (Passwort + OAuth-Token).
+    func clearCredentials() {
+        KeychainManager.shared.deletePassword(forAccount: id.uuidString)
+        KeychainManager.shared.deleteOAuthToken(forAccount: id.uuidString)
     }
 }

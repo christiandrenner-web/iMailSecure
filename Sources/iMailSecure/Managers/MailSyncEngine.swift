@@ -368,10 +368,6 @@ final class MailSyncEngine {
     }
 
     private func _withServer<T>(_ operation: @escaping (IMAPServer) async throws -> T) async throws -> T {
-        guard let password = account.password else {
-            throw MailSyncError.missingPassword
-        }
-
         // N2: TOFU-Fingerabdruck-Pinning vor Verbindungsaufbau
         // (nur Port 993/465 – Implicit TLS; STARTTLS-Ports durch BoringSSL fullVerification)
         try await CertificatePinner.shared.verifyAndPin(
@@ -389,7 +385,19 @@ final class MailSyncEngine {
         try await server.connect()
 
         do {
-            try await server.login(username: account.username, password: password)
+            switch account.authMethod {
+            case .password:
+                guard let password = account.password else {
+                    throw MailSyncError.missingPassword
+                }
+                try await server.login(username: account.username, password: password)
+            case .googleOAuth:
+                let accessToken = try await GoogleOAuthManager.shared.validAccessToken(for: account)
+                try await server.authenticateXOAUTH2(email: account.email, accessToken: accessToken)
+                await server.setXOAUTH2AccessTokenProvider(email: account.email) { [account] in
+                    try await GoogleOAuthManager.shared.validAccessToken(for: account)
+                }
+            }
             let result = try await operation(server)
             try? await server.logout()
             return result

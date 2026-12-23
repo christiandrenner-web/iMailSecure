@@ -19,6 +19,21 @@ enum AppConstants {
         static let accessGroup = "io.imailsecure.shared"
     }
 
+    enum GoogleOAuth {
+        /// iOS-OAuth-Client-ID aus der Google Cloud Console (Anwendungstyp: iOS,
+        /// Bundle-ID: io.imailsecure.app). Kein Geheimnis, kein Client-Secret.
+        static let clientID = "613359970515-a0hvjl98jksiko2n0sn1q3rv02kqgs75.apps.googleusercontent.com"
+        static let redirectScheme = "com.googleusercontent.apps.613359970515-a0hvjl98jksiko2n0sn1q3rv02kqgs75"
+        static let redirectURI = "com.googleusercontent.apps.613359970515-a0hvjl98jksiko2n0sn1q3rv02kqgs75:/oauth2redirect/imailsecure"
+        static let authorizationEndpoint = "https://accounts.google.com/o/oauth2/v2/auth"
+        static let tokenEndpoint = "https://oauth2.googleapis.com/token"
+        static let userInfoEndpoint = "https://openidconnect.googleapis.com/v1/userinfo"
+        static let revokeEndpoint = "https://oauth2.googleapis.com/revoke"
+        /// IMAP/SMTP-XOAUTH2 benötigt mail.google.com. "email" dient nur der
+        /// sicheren Zuordnung des autorisierten Kontos (kein Kontakt-/Kalenderzugriff).
+        static let scope = "https://mail.google.com/ email"
+    }
+
     enum IMAP {
         static let defaultPort    = 993
         static let defaultPortAlt = 143

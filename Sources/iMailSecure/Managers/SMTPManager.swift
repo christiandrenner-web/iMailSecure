@@ -32,20 +32,18 @@ final class SMTPManager {
         sign: Bool = false,
         encrypt: Bool = false
     ) async throws {
-        guard let password = account.password else { throw SMTPError.noPassword }
         #if DEBUG
         logger.debug("Sende Mail via \(account.smtpHost)")
         #endif
         try await withTimeout(seconds: 45) {
-            try await self._sendEmail(draft: draft, sign: sign, encrypt: encrypt, password: password)
+            try await self._sendEmail(draft: draft, sign: sign, encrypt: encrypt)
         }
     }
 
     private func _sendEmail(
         draft: EmailDraft,
         sign: Bool,
-        encrypt: Bool,
-        password: String
+        encrypt: Bool
     ) async throws {
 
         let sender = SwiftMail.EmailAddress(name: account.displayName, address: account.email)
@@ -55,7 +53,7 @@ final class SMTPManager {
 
         if sign || encrypt {
             let raw = try pgpRawMessage(draft: draft, sign: sign, encrypt: encrypt)
-            try await withServer(password: password) { server in
+            try await withServer { server in
                 try await server.sendRawMessage(raw, from: sender, to: to + cc + bcc)
             }
             logger.info("PGP-Mail versendet (signiert: \(sign), verschlüsselt: \(encrypt))")
@@ -96,7 +94,7 @@ final class SMTPManager {
         }
         if !extraHeaders.isEmpty { email.additionalHeaders = extraHeaders }
 
-        try await withServer(password: password) { server in
+        try await withServer { server in
             try await server.sendEmail(email)
         }
         logger.info("Mail versendet (\(draft.attachments.count) Anhänge)")
@@ -176,7 +174,6 @@ final class SMTPManager {
     /// Aufbau ab. N1/N2 – die Transport-Policy kommt aus der Kontoeinstellung,
     /// nie aus dem Port.
     private func withServer<T>(
-        password: String,
         body: (SMTPServer) async throws -> T
     ) async throws -> T {
         let server = SMTPServer(
@@ -190,7 +187,16 @@ final class SMTPManager {
         )
         try await server.connect()
         do {
-            try await server.login(username: account.username, password: password)
+            switch account.authMethod {
+            case .password:
+                guard let password = account.password else {
+                    throw SMTPError.noPassword
+                }
+                try await server.login(username: account.username, password: password)
+            case .googleOAuth:
+                let accessToken = try await GoogleOAuthManager.shared.validAccessToken(for: account)
+                try await server.authenticateXOAUTH2(email: account.email, accessToken: accessToken)
+            }
             let result = try await body(server)
             try await server.disconnect()
             return result

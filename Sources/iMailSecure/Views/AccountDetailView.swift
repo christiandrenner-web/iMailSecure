@@ -16,7 +16,14 @@ struct AccountDetailView: View {
             Section("Benutzerdaten") {
                 TextField("Anzeigename", text: $account.displayName)
                 LabeledContent("E-Mail", value: account.email)
-                SecureField("Neues Passwort (leer = unverändert)", text: $newPassword)
+                LabeledContent("Anmeldung", value: account.authMethod.displayName)
+                if account.authMethod == .password {
+                    SecureField("Neues Passwort (leer = unverändert)", text: $newPassword)
+                } else {
+                    Text("Dieses Konto ist über Google verbunden. Der Zugriff kann im Google-Konto widerrufen werden.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
 
             // IMAP
@@ -172,7 +179,7 @@ struct AccountDetailView: View {
         saveError   = nil
 
         // Passwort nur ändern wenn ein neues eingegeben wurde
-        if !newPassword.isEmpty {
+        if account.authMethod == .password, !newPassword.isEmpty {
             do {
                 try account.savePassword(newPassword)
             } catch {

@@ -6,11 +6,22 @@
 import Security
 import Foundation
 
+/// Dauerhafter OAuth-Zugang (Refresh-Token) + kurzfristiger Access-Token.
+/// Nur lokal im Schlüsselbund, kein iCloud-Sync, kein Backup.
+struct OAuthTokenBundle: Codable, Equatable {
+    var refreshToken: String
+    var accessToken: String?
+    var accessTokenExpiry: Date?
+    /// Tatsächlich erteilter Scope (kann vom angeforderten abweichen).
+    var scope: String?
+}
+
 final class KeychainManager {
     static let shared = KeychainManager()
     private init() {}
 
     private let service = "io.imailsecure.passwords"
+    private let oauthService = "io.imailsecure.oauth"
 
     // MARK: – Speichern (atomares Update-oder-Anlegen)
 
@@ -75,6 +86,56 @@ final class KeychainManager {
         let query: [String: Any] = [
             kSecClass as String:              kSecClassGenericPassword,
             kSecAttrService as String:        service,
+            kSecAttrAccount as String:        accountID,
+            kSecAttrSynchronizable as String: kCFBooleanFalse as Any
+        ]
+        SecItemDelete(query as CFDictionary)
+    }
+
+    // MARK: – OAuth-Token
+
+    func saveOAuthToken(_ token: OAuthTokenBundle, forAccount accountID: String) throws {
+        let data = try JSONEncoder().encode(token)
+        let baseQuery: [String: Any] = [
+            kSecClass as String:              kSecClassGenericPassword,
+            kSecAttrService as String:        oauthService,
+            kSecAttrAccount as String:        accountID,
+            kSecAttrSynchronizable as String: kCFBooleanFalse as Any
+        ]
+        let attributes: [String: Any] = [
+            kSecValueData as String:      data,
+            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        ]
+        let updateStatus = SecItemUpdate(baseQuery as CFDictionary, attributes as CFDictionary)
+        if updateStatus == errSecItemNotFound {
+            var addQuery = baseQuery
+            addQuery.merge(attributes) { _, new in new }
+            let addStatus = SecItemAdd(addQuery as CFDictionary, nil)
+            guard addStatus == errSecSuccess else { throw KeychainError.saveFailed(addStatus) }
+        } else if updateStatus != errSecSuccess {
+            throw KeychainError.saveFailed(updateStatus)
+        }
+    }
+
+    func getOAuthToken(forAccount accountID: String) -> OAuthTokenBundle? {
+        let query: [String: Any] = [
+            kSecClass as String:              kSecClassGenericPassword,
+            kSecAttrService as String:        oauthService,
+            kSecAttrAccount as String:        accountID,
+            kSecAttrSynchronizable as String: kCFBooleanFalse as Any,
+            kSecReturnData as String:         true,
+            kSecMatchLimit as String:         kSecMatchLimitOne
+        ]
+        var result: AnyObject?
+        let status = SecItemCopyMatching(query as CFDictionary, &result)
+        guard status == errSecSuccess, let data = result as? Data else { return nil }
+        return try? JSONDecoder().decode(OAuthTokenBundle.self, from: data)
+    }
+
+    func deleteOAuthToken(forAccount accountID: String) {
+        let query: [String: Any] = [
+            kSecClass as String:              kSecClassGenericPassword,
+            kSecAttrService as String:        oauthService,
             kSecAttrAccount as String:        accountID,
             kSecAttrSynchronizable as String: kCFBooleanFalse as Any
         ]

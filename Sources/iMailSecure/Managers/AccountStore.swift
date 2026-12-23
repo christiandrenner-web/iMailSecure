@@ -33,7 +33,8 @@ final class AccountStore: ObservableObject {
     }
 
     func delete(_ account: EmailAccount) {
-        KeychainManager.shared.deletePassword(forAccount: account.id.uuidString)
+        GoogleOAuthManager.shared.signOut(accountID: account.id)
+        account.clearCredentials()
         accounts.removeAll { $0.id == account.id }
         save()
     }

@@ -64,6 +64,7 @@
 		50734C2BDE447FDC396C166C /* KeychainManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9C6D6909E13736F5FE7F8DB /* KeychainManager.swift */; };
 		5237B5FA285DC170AC366415 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 4F517F44E4D9D3ADDD01F1C0 /* InfoPlist.xcstrings */; };
 		539BCCAFDE3A4022A54CF4E9 /* CertificatePinner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C60797FFDD38E1B555EAAF3 /* CertificatePinner.swift */; };
+		564DF166AA3FBA93F58A9C55 /* GoogleOAuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DBBB51D983949968895FC58 /* GoogleOAuthManager.swift */; };
 		598CC11A31E9FC0CB5564164 /* SubscriptionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F81FF05774F3EF5303F3CF1D /* SubscriptionManager.swift */; };
 		5B03D642CAD17D4889FF1AA8 /* ComposeViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21696189A4A7D084F74BA21B /* ComposeViewModelTests.swift */; };
 		5B578E1537B4ADC22C582ADE /* StoreKitPurchaseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24E712E0761C87D2810B5CB2 /* StoreKitPurchaseTests.swift */; };
@@ -151,6 +152,7 @@
 		D5E023E35C2C2580297CBFD0 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D00E34566BA61E1261B4A62 /* MainTabView.swift */; };
 		D667AA31582E215FFC839F0E /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B1000213EBB341715D99A48 /* SettingsView.swift */; };
 		D77D7B27B5CB2915F5009710 /* RemoteContentPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3030A47F52FCF758BB1E7CF7 /* RemoteContentPolicy.swift */; };
+		D824886176093003208BE0CB /* GoogleOAuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DBBB51D983949968895FC58 /* GoogleOAuthManager.swift */; };
 		DC212E02290DF2B0EB91E756 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21D84802D3FFAA1D2C0EFA22 /* Constants.swift */; };
 		DC43F0CFD76A1341265B77AB /* ModifiedUTF7Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B51D3076A9E25E73ED8C06A /* ModifiedUTF7Tests.swift */; };
 		DD3F9059C7234621F82607C9 /* ContactAccessManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7F816CA8ED534905260C394 /* ContactAccessManager.swift */; };
@@ -286,6 +288,7 @@
 		73E6D6106D443E827CAD0851 /* iMailSecureWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = iMailSecureWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		77BD4E29DA6C11A5FEEE42A8 /* AutocryptHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutocryptHeader.swift; sourceTree = "<group>"; };
 		782116F2E602310EE45BEC63 /* PGPKeyStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PGPKeyStore.swift; sourceTree = "<group>"; };
+		7DBBB51D983949968895FC58 /* GoogleOAuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleOAuthManager.swift; sourceTree = "<group>"; };
 		7E67BF3EA4EABA3614B71902 /* HTMLMessageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTMLMessageView.swift; sourceTree = "<group>"; };
 		7E7C8F75CBAF51EF526EFD10 /* iMailSecure-macOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "iMailSecure-macOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		7EC8813452319DB26F8DD0D8 /* HTMLSanitizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTMLSanitizer.swift; sourceTree = "<group>"; };
@@ -564,6 +567,7 @@
 				B7F816CA8ED534905260C394 /* ContactAccessManager.swift */,
 				A7780183F8EAB78F0571A376 /* CoreDataService.swift */,
 				1AC7759BCC272D7FF8CBB49C /* EmailHeaderBuilder.swift */,
+				7DBBB51D983949968895FC58 /* GoogleOAuthManager.swift */,
 				FFCCF27DAA6FF3ED6F1E8D2E /* MDNProcessor.swift */,
 			);
 			path = Services;
@@ -960,6 +964,7 @@
 				BE3E4FFD1DC85BD795CB5426 /* Entitlement.swift in Sources */,
 				8D9A77B54821476F9885C3E8 /* Extensions.swift in Sources */,
 				63B9220BA429A3AF638CCCAC /* FolderListView.swift in Sources */,
+				564DF166AA3FBA93F58A9C55 /* GoogleOAuthManager.swift in Sources */,
 				933D8BC4D3B6DD9DE8F09EE9 /* HTMLMessageView.swift in Sources */,
 				F69BF89E7CBF9B58CBD501AA /* HTMLSanitizer.swift in Sources */,
 				AE02C28FB0E6E38EE1D91875 /* InboxView.swift in Sources */,
@@ -1023,6 +1028,7 @@
 				28B26FF48B7C55AE195C52EF /* Entitlement.swift in Sources */,
 				A0D7B755A18A75ABF45F65CF /* Extensions.swift in Sources */,
 				7DF6BC56DCBA066864116EB5 /* FolderListView.swift in Sources */,
+				D824886176093003208BE0CB /* GoogleOAuthManager.swift in Sources */,
 				20474F5E777C99306B592C51 /* HTMLMessageView.swift in Sources */,
 				218593F627A0721868599B50 /* HTMLSanitizer.swift in Sources */,
 				E2E4795DED480A0A72D77E01 /* InboxView.swift in Sources */,
